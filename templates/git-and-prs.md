@@ -14,7 +14,7 @@ Common styles across top repositories:
 
 Rules across all styles:
 
-- Subject line: max 72 characters (aim near 50-60), concrete imperative verb (`keep`, `leave`, `cap`, `remove`, `move`, `add`), no trailing period, zero emojis.
+- Subject line: aim for <=60 characters so GitHub file lists do not truncate with `...` (warning over 60, error over 72). Use one concrete imperative verb (`keep`, `leave`, `cap`, `remove`, `move`, `add`), no trailing period, zero emojis.
 - Avoid empty subjects like `Updated files` or `Fix bug`.
 - Body (when non-trivial): explain *why* the change was needed and any trade-off or breaking impact. Wrap at ~72 characters.
 - Enforce Conventional Commits only when the repository uses it: `node scripts/lint.mjs --type commit --conventional`.

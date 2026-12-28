@@ -224,6 +224,13 @@ export function lintText(rawText, options = {}) {
         `Subject is ${subjectLine.length} characters; max allowed is ${limits.maxSubjectChars}.`,
         subjectIdx,
       );
+    } else if (limits.recommendedSubjectChars && subjectLine.length > limits.recommendedSubjectChars) {
+      push(
+        'warning',
+        'subject-truncation',
+        `Subject is ${subjectLine.length} characters; GitHub file lists truncate past ~${limits.recommendedSubjectChars}. Move extra detail to the body.`,
+        subjectIdx,
+      );
     }
     const requireConv = Boolean(limits.requireConventional || (type === 'commit' && conventional));
     if (requireConv && !CONVENTIONAL_RE.test(subjectLine)) {

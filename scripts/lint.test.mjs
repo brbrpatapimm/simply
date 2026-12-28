@@ -107,3 +107,18 @@ test('CLI supports --stdin, --json, and --strict exit codes', () => {
     });
   });
 });
+test('commit subjects warn past 60 chars and error past 72 chars', () => {
+  const shortSubject = 'fix(auth): redirect expired sessions back to /login';
+  assert.deepEqual(lintText(shortSubject, { type: 'commit' }), []);
+
+  const truncatedSubject = 'fix(session-memory): wire lifecycle cleanup, undo, and restart';
+  const warnRun = lintText(truncatedSubject, { type: 'commit' });
+  assert.equal(warnRun.length, 1);
+  assert.equal(warnRun[0].rule, 'subject-truncation');
+  assert.equal(warnRun[0].severity, 'warning');
+
+  const tooLong = 'feat(harness): sprint 1 foundation - repo isolation, 3-zone preview, and IPC';
+  const errRun = lintText(tooLong, { type: 'commit' });
+  assert.equal(errRun.some((f) => f.rule === 'max-subject-chars' && f.severity === 'error'), true);
+  assert.equal(errRun.some((f) => f.rule === 'subject-truncation'), false);
+});

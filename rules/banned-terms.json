@@ -156,12 +156,14 @@
       "warnJargon": true
     },
     "commit": {
+      "recommendedSubjectChars": 60,
       "maxSubjectChars": 72,
       "requireConventional": false,
       "forbidSubjectPeriod": true,
       "forbidEmoji": true
     },
     "pr-title": {
+      "recommendedSubjectChars": 60,
       "maxSubjectChars": 72,
       "forbidSubjectPeriod": true,
       "forbidEmoji": true

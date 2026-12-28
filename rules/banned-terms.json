@@ -156,8 +156,10 @@
       "warnJargon": true
     },
     "commit": {
-      "recommendedSubjectChars": 60,
-      "maxSubjectChars": 72,
+      "recommendedSubjectChars": 52,
+      "maxSubjectChars": 60,
+      "maxSubjectWords": 9,
+      "forbidSubjectEllipsis": true,
       "requireConventional": false,
       "forbidSubjectPeriod": true,
       "forbidEmoji": true
@@ -179,7 +181,10 @@
       "forbidEmoji": false,
       "maxHeadingEmojis": 0,
       "maxExclamationMarks": 1,
-      "maxEmDashPer500Words": 3
+      "maxEmDashPer500Words": 3,
+      "maxWordsWarning": 1200,
+      "maxBadgesWarning": 6,
+      "maxFirstProseOffsetChars": 500
     },
     "changelog": {
       "forbidEmoji": true

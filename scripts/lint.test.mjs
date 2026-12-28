@@ -64,9 +64,9 @@ test('heading emojis are errors in readme while single em-dash is allowed', () =
 
 test('commit validation follows repo style by default and supports opt-in --conventional', () => {
   const repoStyles = [
-    'fix(desktop): cap /btw panel tab title width (#76827)',
+    'fix(desktop): cap panel tab title width (#76827)',
     'envconfig: keep proxy credentials out of the log',
-    '[DOM] Remove the IE9 fallback to event.srcElement (#38916)',
+    '[DOM] Remove IE9 fallback (#38916)',
     'Roll pub packages (#199393)',
   ];
   for (const subject of repoStyles) {
@@ -107,18 +107,47 @@ test('CLI supports --stdin, --json, and --strict exit codes', () => {
     });
   });
 });
-test('commit subjects warn past 60 chars and error past 72 chars', () => {
+test('commit subjects enforce 52/60 char limits, 9-word cap, and no ellipsis', () => {
   const shortSubject = 'fix(auth): redirect expired sessions back to /login';
   assert.deepEqual(lintText(shortSubject, { type: 'commit' }), []);
 
-  const truncatedSubject = 'fix(session-memory): wire lifecycle cleanup, undo, and restart';
-  const warnRun = lintText(truncatedSubject, { type: 'commit' });
+  const betweenLimits = 'fix(auth): keep expired sessions redirected to /login';
+  assert.equal(betweenLimits.length > 52 && betweenLimits.length <= 60, true);
+  const warnRun = lintText(betweenLimits, { type: 'commit' });
   assert.equal(warnRun.length, 1);
   assert.equal(warnRun[0].rule, 'subject-truncation');
   assert.equal(warnRun[0].severity, 'warning');
 
-  const tooLong = 'feat(harness): sprint 1 foundation - repo isolation, 3-zone preview, and IPC';
+  const tooLong = 'fix(session-memory): wire lifecycle cleanup, undo, and restart';
   const errRun = lintText(tooLong, { type: 'commit' });
   assert.equal(errRun.some((f) => f.rule === 'max-subject-chars' && f.severity === 'error'), true);
   assert.equal(errRun.some((f) => f.rule === 'subject-truncation'), false);
+
+  const tooManyWords = 'fix: a b c d e f g h i j';
+  const wordRun = lintText(tooManyWords, { type: 'commit' });
+  assert.equal(wordRun.some((f) => f.rule === 'max-subject-words' && f.severity === 'error'), true);
+
+  const asciiEllipsis = lintText('fix: shorten error message...', { type: 'commit' });
+  assert.equal(asciiEllipsis.some((f) => f.rule === 'subject-ellipsis' && f.severity === 'error'), true);
+
+  const unicodeEllipsis = lintText('fix: shorten error message\u2026', { type: 'commit' });
+  assert.equal(unicodeEllipsis.some((f) => f.rule === 'subject-ellipsis' && f.severity === 'error'), true);
+});
+
+test('readme emits soft warnings for word budget, badge clutter, and late prose', () => {
+  const clean = '# Demo\n\nRun one command to convert CSV files to JSON.\n\n## Quick Start\n\nRun `demo input.csv`.\n';
+  assert.deepEqual(lintText(clean, { type: 'readme' }), []);
+
+  const badges = Array.from(
+    { length: 7 },
+    (_, i) => `[![b${i}](https://img.shields.io/badge/check-${i}-brightgreen.svg)](https://example.com/${i})`,
+  ).join(' ');
+  const heavyDoc = ['# Demo', '', badges, '', 'A short tool that parses CSV files.'].join('\n');
+  const badgeFindings = lintText(heavyDoc, { type: 'readme' });
+  assert.equal(badgeFindings.some((f) => f.rule === 'badge-clutter' && f.severity === 'warning'), true);
+  assert.equal(badgeFindings.some((f) => f.rule === 'first-prose-offset' && f.severity === 'warning'), true);
+
+  const longWords = Array.from({ length: 1205 }, () => 'word').join(' ');
+  const wordFindings = lintText(`# Demo\n\n${longWords}`, { type: 'readme' });
+  assert.equal(wordFindings.some((f) => f.rule === 'readme-word-budget' && f.severity === 'warning'), true);
 });

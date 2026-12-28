@@ -1,0 +1,14 @@
+{
+  "name": "@brbrpatapimm/simply",
+  "version": "0.1.0-dev.0",
+  "description": "Check English repository text for filler, hype and formatting problems.",
+  "license": "MIT",
+  "repository": "github:brbrpatapimm/simply",
+  "engines": { "node": ">=18" },
+  "bin": { "simply": "scripts/lint.mjs" },
+  "files": ["scripts/lint.mjs", "SKILL.md", "rules", "templates", "examples"],
+  "scripts": {
+    "test": "node --test scripts/lint.test.mjs",
+    "benchmark": "node eval/benchmark.mjs"
+  }
+}

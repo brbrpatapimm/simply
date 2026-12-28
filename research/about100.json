@@ -1,0 +1,506 @@
+{
+  "date_utc": "2026-12-28",
+  "query": "search/repositories?q=stars:%3E50000&sort=stars&order=desc&per_page=100",
+  "rows": [
+    {
+      "repo": "codecrafters-io/build-your-own-x",
+      "stars": 571675,
+      "length": 73
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "stars": 559817,
+      "length": 157
+    },
+    {
+      "repo": "morluto/rea",
+      "stars": 513365,
+      "length": 159
+    },
+    {
+      "repo": "public-apis/public-apis",
+      "stars": 506777,
+      "length": 30
+    },
+    {
+      "repo": "freeCodeCamp/freeCodeCamp",
+      "stars": 460660,
+      "length": 111
+    },
+    {
+      "repo": "EbookFoundation/free-programming-books",
+      "stars": 404501,
+      "length": 42
+    },
+    {
+      "repo": "openclaw/openclaw",
+      "stars": 396962,
+      "length": 72
+    },
+    {
+      "repo": "donnemartin/system-design-primer",
+      "stars": 381808,
+      "length": 105
+    },
+    {
+      "repo": "nilbuild/developer-roadmap",
+      "stars": 374705,
+      "length": 100
+    },
+    {
+      "repo": "jwasham/coding-interview-university",
+      "stars": 366203,
+      "length": 69
+    },
+    {
+      "repo": "mattpocock/skills",
+      "stars": 358967,
+      "length": 62
+    },
+    {
+      "repo": "awesome-selfhosted/awesome-selfhosted",
+      "stars": 350707,
+      "length": 101
+    },
+    {
+      "repo": "obra/superpowers",
+      "stars": 344770,
+      "length": 74
+    },
+    {
+      "repo": "vinta/awesome-python",
+      "stars": 343016,
+      "length": 85
+    },
+    {
+      "repo": "affaan-m/ECC",
+      "stars": 330703,
+      "length": 171
+    },
+    {
+      "repo": "deepseek-ai/deepseek-harness",
+      "stars": 301517,
+      "length": 41
+    },
+    {
+      "repo": "practical-tutorials/project-based-learning",
+      "stars": 292514,
+      "length": 39
+    },
+    {
+      "repo": "996icu/996.ICU",
+      "stars": 277175,
+      "length": 88
+    },
+    {
+      "repo": "NousResearch/hermes-agent",
+      "stars": 276807,
+      "length": 29
+    },
+    {
+      "repo": "trimstray/the-book-of-secret-knowledge",
+      "stars": 269553,
+      "length": 104
+    },
+    {
+      "repo": "torvalds/linux",
+      "stars": 258178,
+      "length": 24
+    },
+    {
+      "repo": "react/react",
+      "stars": 251677,
+      "length": 47
+    },
+    {
+      "repo": "multica-ai/andrej-karpathy-skills",
+      "stars": 243559,
+      "length": 124
+    },
+    {
+      "repo": "anomalyco/opencode",
+      "stars": 237075,
+      "length": 29
+    },
+    {
+      "repo": "TheAlgorithms/Python",
+      "stars": 227048,
+      "length": 36
+    },
+    {
+      "repo": "firecrawl/firecrawl",
+      "stars": 224774,
+      "length": 157
+    },
+    {
+      "repo": "DietrichGebert/ponytail",
+      "stars": 220829,
+      "length": 109
+    },
+    {
+      "repo": "yt-dlp/yt-dlp",
+      "stars": 219020,
+      "length": 50
+    },
+    {
+      "repo": "stablyai/orca",
+      "stars": 218849,
+      "length": 147
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "stars": 215812,
+      "length": 148
+    },
+    {
+      "repo": "ossu/computer-science",
+      "stars": 214077,
+      "length": 59
+    },
+    {
+      "repo": "anthropics/skills",
+      "stars": 212967,
+      "length": 34
+    },
+    {
+      "repo": "DigitalPlatDev/FreeDomain",
+      "stars": 212667,
+      "length": 75
+    },
+    {
+      "repo": "vuejs/vue",
+      "stars": 210479,
+      "length": 74
+    },
+    {
+      "repo": "microsoft/markitdown",
+      "stars": 204977,
+      "length": 66
+    },
+    {
+      "repo": "massgravel/Microsoft-Activation-Scripts",
+      "stars": 204808,
+      "length": 144
+    },
+    {
+      "repo": "avelino/awesome-go",
+      "stars": 202378,
+      "length": 63
+    },
+    {
+      "repo": "tensorflow/tensorflow",
+      "stars": 200402,
+      "length": 54
+    },
+    {
+      "repo": "521xueweihan/HelloGitHub",
+      "stars": 198976,
+      "length": 95
+    },
+    {
+      "repo": "trekhleb/javascript-algorithms",
+      "stars": 196807,
+      "length": 106
+    },
+    {
+      "repo": "microsoft/vscode",
+      "stars": 194809,
+      "length": 18
+    },
+    {
+      "repo": "ultraworkers/claw-code",
+      "stars": 194009,
+      "length": 129
+    },
+    {
+      "repo": "ohmyzsh/ohmyzsh",
+      "stars": 191757,
+      "length": 304
+    },
+    {
+      "repo": "ollama/ollama",
+      "stars": 191684,
+      "length": 101
+    },
+    {
+      "repo": "Significant-Gravitas/AutoGPT",
+      "stars": 188794,
+      "length": 169
+    },
+    {
+      "repo": "jackfrued/Python-100-Days",
+      "stars": 188238,
+      "length": 19
+    },
+    {
+      "repo": "CyC2018/CS-Notes",
+      "stars": 186747,
+      "length": 46
+    },
+    {
+      "repo": "getify/You-Dont-Know-JS",
+      "stars": 184842,
+      "length": 56
+    },
+    {
+      "repo": "flutter/flutter",
+      "stars": 181901,
+      "length": 76
+    },
+    {
+      "repo": "f/prompts.chat",
+      "stars": 181704,
+      "length": 166
+    },
+    {
+      "repo": "msitarzewski/agency-agents",
+      "stars": 178558,
+      "length": 223
+    },
+    {
+      "repo": "github/gitignore",
+      "stars": 176920,
+      "length": 43
+    },
+    {
+      "repo": "twbs/bootstrap",
+      "stars": 175691,
+      "length": 113
+    },
+    {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "stars": 174271,
+      "length": 104
+    },
+    {
+      "repo": "huggingface/transformers",
+      "stars": 170445,
+      "length": 171
+    },
+    {
+      "repo": "clash-verge-rev/clash-verge-rev",
+      "stars": 168265,
+      "length": 109
+    },
+    {
+      "repo": "Graphify-Labs/graphify",
+      "stars": 165759,
+      "length": 237
+    },
+    {
+      "repo": "AUTOMATIC1111/stable-diffusion-webui",
+      "stars": 165539,
+      "length": 23
+    },
+    {
+      "repo": "farion1231/cc-switch",
+      "stars": 164636,
+      "length": 140
+    },
+    {
+      "repo": "langgenius/dify",
+      "stars": 163864,
+      "length": 218
+    },
+    {
+      "repo": "jlevy/the-art-of-command-line",
+      "stars": 163012,
+      "length": 36
+    },
+    {
+      "repo": "open-webui/open-webui",
+      "stars": 162313,
+      "length": 61
+    },
+    {
+      "repo": "anthropics/claude-code",
+      "stars": 160766,
+      "length": 240
+    },
+    {
+      "repo": "Snailclimb/JavaGuide",
+      "stars": 160006,
+      "length": 79
+    },
+    {
+      "repo": "Genymobile/scrcpy",
+      "stars": 159431,
+      "length": 39
+    },
+    {
+      "repo": "langflow-ai/langflow",
+      "stars": 157564,
+      "length": 87
+    },
+    {
+      "repo": "github/spec-kit",
+      "stars": 157332,
+      "length": 64
+    },
+    {
+      "repo": "Comfy-Org/ComfyUI",
+      "stars": 153540,
+      "length": 145
+    },
+    {
+      "repo": "langchain-ai/langchain",
+      "stars": 151286,
+      "length": 31
+    },
+    {
+      "repo": "harry0703/MoneyPrinterTurbo",
+      "stars": 151127,
+      "length": 114
+    },
+    {
+      "repo": "Shubhamsaboo/awesome-llm-apps",
+      "stars": 149740,
+      "length": 65
+    },
+    {
+      "repo": "airbnb/javascript",
+      "stars": 148032,
+      "length": 22
+    },
+    {
+      "repo": "iptv-org/iptv",
+      "stars": 147847,
+      "length": 70
+    },
+    {
+      "repo": "VoltAgent/awesome-design-md",
+      "stars": 147545,
+      "length": 146
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "stars": 146643,
+      "length": 95
+    },
+    {
+      "repo": "garrytan/gstack",
+      "stars": 146141,
+      "length": 158
+    },
+    {
+      "repo": "x1xhlol/system-prompts-and-models-of-ai-tools",
+      "stars": 145292,
+      "length": 328
+    },
+    {
+      "repo": "yangshun/tech-interview-handbook",
+      "stars": 144173,
+      "length": 74
+    },
+    {
+      "repo": "vercel/next.js",
+      "stars": 144146,
+      "length": 19
+    },
+    {
+      "repo": "microsoft/PowerToys",
+      "stars": 143146,
+      "length": 107
+    },
+    {
+      "repo": "ytdl-org/youtube-dl",
+      "stars": 141891,
+      "length": 78
+    },
+    {
+      "repo": "ggml-org/llama.cpp",
+      "stars": 141026,
+      "length": 22
+    },
+    {
+      "repo": "openai/codex",
+      "stars": 140378,
+      "length": 39
+    },
+    {
+      "repo": "golang/go",
+      "stars": 138688,
+      "length": 27
+    },
+    {
+      "repo": "excalidraw/excalidraw",
+      "stars": 138230,
+      "length": 57
+    },
+    {
+      "repo": "rustdesk/rustdesk",
+      "stars": 138077,
+      "length": 101
+    },
+    {
+      "repo": "debpalash/VoiceStudio",
+      "stars": 136856,
+      "length": 176
+    },
+    {
+      "repo": "labuladong/fucking-algorithm",
+      "stars": 136167,
+      "length": 43
+    },
+    {
+      "repo": "Leonxlnx/taste-skill",
+      "stars": 134418,
+      "length": 123
+    },
+    {
+      "repo": "krahets/hello-algo",
+      "stars": 133645,
+      "length": 129
+    },
+    {
+      "repo": "pbakaus/impeccable",
+      "stars": 131950,
+      "length": 137
+    },
+    {
+      "repo": "shadcn-ui/ui",
+      "stars": 131832,
+      "length": 148
+    },
+    {
+      "repo": "earendil-works/pi",
+      "stars": 130139,
+      "length": 68
+    },
+    {
+      "repo": "Chalarangelo/30-seconds-of-code",
+      "stars": 129894,
+      "length": 51
+    },
+    {
+      "repo": "Hack-with-Github/Awesome-Hacking",
+      "stars": 129434,
+      "length": 86
+    },
+    {
+      "repo": "JuliusBrussee/caveman",
+      "stars": 129134,
+      "length": 148
+    },
+    {
+      "repo": "kubernetes/kubernetes",
+      "stars": 127968,
+      "length": 52
+    },
+    {
+      "repo": "Panniantong/Agent-Reach",
+      "stars": 127898,
+      "length": 147
+    },
+    {
+      "repo": "TauricResearch/TradingAgents",
+      "stars": 127631,
+      "length": 47
+    },
+    {
+      "repo": "react/react-native",
+      "stars": 127255,
+      "length": 56
+    }
+  ]
+}

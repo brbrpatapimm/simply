@@ -1,12 +1,19 @@
 # simply
 
-An agent skill and zero-dependency linter for repository text that reads clearly to real people: plain on first read, honest about scope, and alive to a project's own voice.
+Simply helps AI agents edit English READMEs, commits and pull requests while keeping the project's voice. Its Node.js linter checks for filler, hype and formatting problems without external dependencies.
 
-Built for maintainers and coding agents writing READMEs, GitHub metadata, commits, pull requests, release notes, docs, issues, code comments, and launch posts in English.
+## Before and after
+
+Suppose a CLI compares two CSV files by invoice ID.
+
+```text
+Before   Supercharge your workflow with a cutting-edge data solution.
+After    Compare two CSV files to find missing invoices by ID.
+```
 
 ## Why simply
 
-Strict anti-slop rules often create a second kind of AI slop: every project gets squeezed into the same 70-character feature list packed with insider jargon. In a sample of top-100 GitHub software repositories (63 software repos), About descriptions had a median of 101 characters (IQR 52-147), over half exceeded 80 characters, and one in three used two or more sentences.
+A fixed length can squeeze useful details out of a description. In a [fresh sample of 100 GitHub repositories](research/README.md), the median About length was 78.5 characters and 49 descriptions exceeded 80. These are observations across project types, not writing targets.
 
 `simply` cuts filler and fabricated claims while keeping four things intact:
 
@@ -19,13 +26,17 @@ Strict anti-slop rules often create a second kind of AI slop: every project gets
 
 ### Use as an AI Agent Skill
 
+Clone the repository with `git clone https://github.com/brbrpatapimm/simply.git`.
+
 Point your agent at `SKILL.md`, or copy this repository into your agent's skill directory:
 
 ```bash
 # Generic agent skills directory
+mkdir -p ~/.agents/skills
 cp -r simply ~/.agents/skills/simply
 
 # Claude Code
+mkdir -p ~/.claude/skills
 cp -r simply ~/.claude/skills/simply
 ```
 
@@ -33,7 +44,7 @@ cp -r simply ~/.claude/skills/simply
 
 ### Run the Linter
 
-Requires Node.js 18+ (zero external dependencies).
+From the repository root, use Node.js 18 or later. To try the CLI from a local checkout, run `npm exec --package=. -- simply --type readme README.md` or use Node directly.
 
 ```bash
 node scripts/lint.mjs --type readme README.md
@@ -50,6 +61,20 @@ Run the test suite:
 ```bash
 node --test scripts/lint.test.mjs
 ```
+
+### GitHub Actions
+
+After checkout and Node setup, add the following step. For external use, replace `./` with `brbrpatapimm/simply@` followed by a reviewed commit SHA containing `action.yml`. The action takes one workspace file per step and requires Bash.
+
+```yaml
+- uses: ./
+  with:
+    file: README.md
+    type: readme
+    strict: 'true'
+```
+
+See the [evaluation procedure](eval/README.md) and [roadmap](ROADMAP.md).
 
 ## Covered Artifacts
 
@@ -89,7 +114,7 @@ research/
 
 ## Ignore Directives
 
-Wrap intentional counter-examples in HTML comments so the linter skips them:
+Put each directive on its own line. Examples inside fenced code blocks do not change the ignore state.
 
 ```markdown
 <!-- simply-lint: ignore-start -->
@@ -101,7 +126,7 @@ Example text containing banned phrases.
 
 - The linter checks style, platform limits, filler, banned phrases, and structural patterns. It cannot verify whether claims match your code or judge whether a sentence reads naturally; follow `rules/grounding.md` and `rules/anti-slop.md` for that.
 - Rule lists target English repository text only.
-- `research/` stores the initial top-50 dataset; summary figures from the combined top-100 follow-up analysis are cited in `rules/anti-slop.md`.
+- The [About sample](research/README.md) and the historical top-50 commit study use different datasets.
 
 ## License
 

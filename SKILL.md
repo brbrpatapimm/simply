@@ -1,6 +1,7 @@
 ---
 name: simply
-description: Write and edit clear, plain-language, grounded repository text in English: GitHub About blurbs, topics, package metadata, READMEs, commit messages, PR titles/descriptions/reviews, changelogs, release notes, migration guides, ADRs, governance docs, issue templates, triage replies, docstrings, CLI help/errors, and launch posts. Use whenever drafting, rewriting, or reviewing project text.
+description: >-
+  Write and edit clear, plain-language, grounded repository text in English: GitHub About blurbs, topics, package metadata, READMEs, commit messages, PR titles/descriptions/reviews, changelogs, release notes, migration guides, ADRs, governance docs, issue templates, triage replies, docstrings, CLI help/errors, and launch posts. Use whenever drafting, rewriting, or reviewing project text.
 ---
 
 # simply
@@ -16,7 +17,7 @@ Edit repository text like a human editor who knows the product, its readers, and
 5. **Identity and purpose before feature lists.** Show why someone would care before listing modules or flags. Let concrete details prove the point instead of replacing it.
 6. **Natural rhythm over rigid caps.** Vary sentence length and structure. Do not force unrelated projects into the same character count or `X with A, B, and C` mold.
 7. **Cut real AI slop, not personality.** Remove banned hype, filler openers, generic sign-offs, and fake warmth while keeping genuine brand voice. See [rules/anti-slop.md](rules/anti-slop.md).
-8. **Self-check before finishing.** When Node.js is available, run `node scripts/lint.mjs --type <type> <file>` (or pipe text via `--stdin`). Fix every error and review warnings with judgment.
+8. **Self-check before finishing.** When Node.js is available, resolve the script relative to this SKILL.md and run `node <skill-dir>/scripts/lint.mjs --type <type> <file>` (or pipe text via `--stdin`). Fix every error and review warnings with judgment.
 
 ## Workflow
 

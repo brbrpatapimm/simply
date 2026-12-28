@@ -1,0 +1,29 @@
+name: Simply
+description: Check a repository file with the Simply linter
+inputs:
+  file:
+    description: Path relative to the checked-out workspace
+    required: true
+  type:
+    description: Simply artifact type
+    required: true
+  strict:
+    description: Fail on warnings
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        INPUT_FILE: ${{ inputs.file }}
+        INPUT_TYPE: ${{ inputs.type }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        set -euo pipefail
+        args=()
+        case "$STRICT" in
+          true) args+=(--strict) ;;
+          false) ;;
+          *) echo "Expected true or false" >&2; exit 1 ;;
+        esac
+        node "$GITHUB_ACTION_PATH/scripts/lint.mjs" --type="$INPUT_TYPE" "${args[@]}" "./$INPUT_FILE"

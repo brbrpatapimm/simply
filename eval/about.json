@@ -1,0 +1,122 @@
+[
+  {
+    "repo": "codecrafters-io/build-your-own-x",
+    "about": "Master programming by recreating your favorite technologies from scratch."
+  },
+  {
+    "repo": "public-apis/public-apis",
+    "about": "A collective list of free APIs"
+  },
+  {
+    "repo": "jwasham/coding-interview-university",
+    "about": "A complete computer science study plan to become a software engineer."
+  },
+  {
+    "repo": "practical-tutorials/project-based-learning",
+    "about": "Curated list of project-based tutorials"
+  },
+  {
+    "repo": "torvalds/linux",
+    "about": "Linux kernel source tree"
+  },
+  {
+    "repo": "react/react",
+    "about": "The library for web and native user interfaces."
+  },
+  {
+    "repo": "anomalyco/opencode",
+    "about": "The open source coding agent."
+  },
+  {
+    "repo": "TheAlgorithms/Python",
+    "about": "All Algorithms implemented in Python"
+  },
+  {
+    "repo": "yt-dlp/yt-dlp",
+    "about": "A feature-rich command-line audio/video downloader"
+  },
+  {
+    "repo": "anthropics/skills",
+    "about": "Public repository for Agent Skills"
+  },
+  {
+    "repo": "DigitalPlatDev/FreeDomain",
+    "about": "Free domain registration and practical DNS learning resources for everyone."
+  },
+  {
+    "repo": "vuejs/vue",
+    "about": "This is the repo for Vue 2. For Vue 3, go to https://github.com/vuejs/core"
+  },
+  {
+    "repo": "microsoft/markitdown",
+    "about": "Python tool for converting files and office documents to Markdown."
+  },
+  {
+    "repo": "avelino/awesome-go",
+    "about": "A curated list of awesome Go frameworks, libraries and software"
+  },
+  {
+    "repo": "tensorflow/tensorflow",
+    "about": "An Open Source Machine Learning Framework for Everyone"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "about": "Visual Studio Code"
+  },
+  {
+    "repo": "getify/You-Dont-Know-JS",
+    "about": "A book series (2 published editions) on the JS language."
+  },
+  {
+    "repo": "langchain-ai/langchain",
+    "about": "The agent engineering platform."
+  },
+  {
+    "repo": "airbnb/javascript",
+    "about": "JavaScript Style Guide"
+  },
+  {
+    "repo": "iptv-org/iptv",
+    "about": "Collection of publicly available IPTV channels from all over the world"
+  },
+  {
+    "repo": "yangshun/tech-interview-handbook",
+    "about": "Curated coding interview preparation materials for busy software engineers"
+  },
+  {
+    "repo": "vercel/next.js",
+    "about": "The React Framework"
+  },
+  {
+    "repo": "ytdl-org/youtube-dl",
+    "about": "Command-line program to download videos from YouTube.com and other video sites"
+  },
+  {
+    "repo": "ggml-org/llama.cpp",
+    "about": "LLM inference in C/C++"
+  },
+  {
+    "repo": "openai/codex",
+    "about": "Coding agent that runs in your terminal"
+  },
+  {
+    "repo": "golang/go",
+    "about": "The Go programming language"
+  },
+  {
+    "repo": "excalidraw/excalidraw",
+    "about": "Virtual whiteboard for sketching hand-drawn like diagrams"
+  },
+  {
+    "repo": "Chalarangelo/30-seconds-of-code",
+    "about": "Coding articles to level up your development skills"
+  },
+  {
+    "repo": "kubernetes/kubernetes",
+    "about": "Production-Grade Container Scheduling and Management"
+  },
+  {
+    "repo": "react/react-native",
+    "about": "A framework for building native applications using React"
+  }
+]

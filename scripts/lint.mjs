@@ -11,6 +11,24 @@ const EMOJI_RE = /\p{Extended_Pictographic}/gu;
 const CONVENTIONAL_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: \S/;
 const VAGUE_COMMIT_RE = /^((?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^)]+\))?!?: )?(update|updated|fix|fixed|wip|misc|changes|commit|refactor|cleanup|minor)( (files|stuff|things|code|bugs|issues|changes|minor))?\.?$/i;
 const MARKDOWN_TYPES = new Set(['readme', 'docs', 'pr', 'changelog', 'release', 'issue', 'post', 'notice']);
+const MARKDOWN_BADGE_LINK_RE = /\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)/g;
+const STANDALONE_BADGE_IMG_RE = /!\[[^\]]*\]\((https?:\/\/[^)\s]*(?:shields\.io|badgen\.net|badge\.svg|badge\.fury\.io|codecov\.io|coveralls\.io|circleci\.com|travis-ci\.(?:org|com)|appveyor\.com)[^)\s]*)\)/gi;
+const HTML_BADGE_IMG_RE = /<img\b[^>]*src=["'][^"']*(?:shields\.io|badgen\.net|badge\.svg|badge\.fury\.io|codecov\.io|coveralls\.io)[^"']*["'][^>]*>/gi;
+const BADGE_ONLY_LINE_RE = /^\s*(?:(?:\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)|!\[[^\]]*\]\([^)]+\)|<img\b[^>]*>|<\/?(?:a|p|div|span|picture|source|br|center)\b[^>]*>)\s*)+$/i;
+const HTML_ONLY_LINE_RE = /^\s*(?:<\/?(?:div|p|a|img|picture|source|br|hr|center|table|tr|td|th|h[1-6]|sub|sup|span)\b[^>]*>\s*)+$/i;
+
+function countBadges(line) {
+  let count = 0;
+  const withoutLinked = line.replace(MARKDOWN_BADGE_LINK_RE, () => {
+    count += 1;
+    return ' ';
+  });
+  const standalone = withoutLinked.match(STANDALONE_BADGE_IMG_RE);
+  if (standalone) count += standalone.length;
+  const htmlBadges = withoutLinked.match(HTML_BADGE_IMG_RE);
+  if (htmlBadges) count += htmlBadges.length;
+  return count;
+}
 
 function printHelp() {
   const help = [
@@ -137,10 +155,16 @@ export function lintText(rawText, options = {}) {
   let totalExclamations = 0;
   let totalEmDashes = 0;
   let totalWords = 0;
+  let totalBadges = 0;
+  let charOffset = 0;
+  let firstProseOffset = null;
+  let firstProseLine = null;
 
   for (let idx = 0; idx < lines.length; idx += 1) {
     const lineNum = idx + 1;
     const rawLine = lines[idx];
+    const lineStartOffset = charOffset;
+    charOffset += rawLine.length + 1;
     const trimmed = rawLine.trim();
 
     if (inFrontmatter) {
@@ -181,6 +205,14 @@ export function lintText(rawText, options = {}) {
 
     const proseLine = isMarkdown ? stripInlineCode(rawLine) : rawLine;
     activeProseLines.push({ raw: rawLine, prose: proseLine, line: lineNum });
+
+    if (isMarkdown && firstProseOffset === null && trimmed && !trimmed.startsWith('#') && !trimmed.startsWith('<!--') && !BADGE_ONLY_LINE_RE.test(proseLine) && !HTML_ONLY_LINE_RE.test(proseLine)) {
+      firstProseOffset = lineStartOffset;
+      firstProseLine = lineNum;
+    }
+    if (isMarkdown) {
+      totalBadges += countBadges(proseLine);
+    }
 
     const emojiCount = countEmojis(proseLine);
     totalEmojis += emojiCount;
@@ -228,7 +260,24 @@ export function lintText(rawText, options = {}) {
       push(
         'warning',
         'subject-truncation',
-        `Subject is ${subjectLine.length} characters; GitHub file lists truncate past ~${limits.recommendedSubjectChars}. Move extra detail to the body.`,
+        `Subject is ${subjectLine.length} characters; GitHub file lists can truncate past ~${limits.recommendedSubjectChars}. Move extra detail to the body.`,
+        subjectIdx,
+      );
+    }
+    const subjectWords = countWords(subjectLine);
+    if (limits.maxSubjectWords && subjectWords > limits.maxSubjectWords) {
+      push(
+        'error',
+        'max-subject-words',
+        `Subject has ${subjectWords} words; max allowed is ${limits.maxSubjectWords}. Move extra detail to the body.`,
+        subjectIdx,
+      );
+    }
+    if (limits.forbidSubjectEllipsis && /(\.\.\.|\u2026)/.test(subjectLine)) {
+      push(
+        'error',
+        'subject-ellipsis',
+        'Remove ellipsis ("..." or "\u2026") from the subject line; shorten the summary instead.',
         subjectIdx,
       );
     }
@@ -285,6 +334,32 @@ export function lintText(rawText, options = {}) {
         1,
       );
     }
+  }
+
+  // Document length, badge clutter, and opening prose offset warnings.
+  if (limits.maxWordsWarning !== undefined && totalWords > limits.maxWordsWarning) {
+    push(
+      'warning',
+      'readme-word-budget',
+      `${type.toUpperCase()} has ${totalWords} words (suggested max: ${limits.maxWordsWarning}). Move long reference lists and guides into docs/.`,
+      1,
+    );
+  }
+  if (limits.maxBadgesWarning !== undefined && totalBadges > limits.maxBadgesWarning) {
+    push(
+      'warning',
+      'badge-clutter',
+      `Found ${totalBadges} badges (suggested max: ${limits.maxBadgesWarning}). Keep only essential real badges.`,
+      1,
+    );
+  }
+  if (limits.maxFirstProseOffsetChars !== undefined && firstProseOffset !== null && firstProseOffset > limits.maxFirstProseOffsetChars) {
+    push(
+      'warning',
+      'first-prose-offset',
+      `First prose starts at character ${firstProseOffset} (suggested max: ${limits.maxFirstProseOffsetChars}). Lead with a plain summary before badges or HTML.`,
+      firstProseLine ?? 1,
+    );
   }
 
   // Filler opener check on first visible non-heading line.

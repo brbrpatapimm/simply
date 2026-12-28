@@ -43,6 +43,13 @@ Lead with plain language and fast utility so a visitor knows what the project do
 - **Agent skill**: show how to attach `SKILL.md`, list routed templates, and show any companion script.
 - **Monorepo**: map top-level packages briefly with one sentence each and list workspace test/build commands.
 
+## Length and Docs Split
+
+- Target 300-900 words for software READMEs (purpose, audience, quick start, core example, limits, license).
+- Past 1,200 words, move full flag lists, long tutorials, FAQs, and config guides into `docs/` and link them from the README.
+- Keep AI agent rules (lint, tests, architecture notes) in `AGENTS.md` so the README stays human-first.
+- Soft linter warnings trigger at >1,200 words (`readme-word-budget`), >6 badges (`badge-clutter`), and first prose past 500 characters (`first-prose-offset`).
+
 ## Visuals and Diagrams
 
 - Include a screenshot, GIF, or Mermaid `flowchart LR` only when it explains something prose cannot.

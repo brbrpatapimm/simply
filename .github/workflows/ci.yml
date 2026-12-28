@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run linter tests
+        run: node --test scripts/lint.test.mjs
+      - name: Self-lint docs and templates
+        run: |
+          node scripts/lint.mjs --type docs SKILL.md rules/anti-slop.md rules/grounding.md templates/meta.md templates/readme.md templates/git-and-prs.md templates/releases-and-docs.md templates/issues-and-code.md templates/launch-and-social.md examples/before-after.md
+          node scripts/lint.mjs --type readme README.md
+          node scripts/lint.mjs --type about --stdin <<< "Helps AI coding tools write clear, human-sounding READMEs, commits, and repo docs without hype or jargon."

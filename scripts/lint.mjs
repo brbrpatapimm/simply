@@ -1,0 +1,426 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const RULES_PATH = path.resolve(__dirname, '../rules/banned-terms.json');
+const RULES = JSON.parse(fs.readFileSync(RULES_PATH, 'utf8'));
+const VALID_TYPES = Object.keys(RULES.typeLimits);
+const EMOJI_RE = /\p{Extended_Pictographic}/gu;
+const CONVENTIONAL_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: \S/;
+const MARKDOWN_TYPES = new Set(['readme', 'docs', 'pr', 'changelog', 'release', 'issue', 'post', 'notice']);
+
+function printHelp() {
+  const help = [
+    'Zero-dependency anti-slop and constraint linter for repository text.',
+    '',
+    'Usage:',
+    '  node scripts/lint.mjs --type <type> [options] <file...>',
+    '  node scripts/lint.mjs --type <type> --stdin [options]',
+    '',
+    'Options:',
+    '  --type <type>      Artifact type (required)',
+    `                     One of: ${VALID_TYPES.join(', ')}`,
+    '  --stdin            Read text from standard input',
+    '  --json             Emit findings as JSON',
+    '  --strict           Treat warnings as errors (exit code 1)',
+    '  --no-ai-trailers   Error on AI co-author or generated-by trailers',
+    '  -h, --help         Show this help text',
+  ].join('\n');
+  console.log(help);
+}
+
+function parseArgs(argv) {
+  const opts = {
+    type: null,
+    stdin: false,
+    json: false,
+    strict: false,
+    noAiTrailers: false,
+    help: false,
+    files: [],
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '-h' || arg === '--help') {
+      opts.help = true;
+    } else if (arg === '--stdin') {
+      opts.stdin = true;
+    } else if (arg === '--json') {
+      opts.json = true;
+    } else if (arg === '--strict') {
+      opts.strict = true;
+    } else if (arg === '--no-ai-trailers') {
+      opts.noAiTrailers = true;
+    } else if (arg === '--type') {
+      opts.type = argv[++i] ?? null;
+    } else if (arg.startsWith('--type=')) {
+      opts.type = arg.slice('--type='.length);
+    } else if (arg.startsWith('-')) {
+      throw new Error(`unknown option "${arg}". Run with --help to see valid options.`);
+    } else {
+      opts.files.push(arg);
+    }
+  }
+  return opts;
+}
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildPhraseRegex(phrase) {
+  // Preserve intentional ".*" wildcards in phrases like "take your .* to the next level".
+  const parts = phrase.split('.*').map(escapeRegex);
+  return new RegExp(`\\b${parts.join('[^\\n]{0,60}')}\\b`, 'i');
+}
+
+function stripInlineCode(line) {
+  return line.replace(/`[^`]*`/g, (m) => ' '.repeat(m.length));
+}
+
+function maskAllowTerms(text, allowTerms) {
+  let out = text;
+  const sorted = [...allowTerms].sort((a, b) => b.length - a.length);
+  for (const term of sorted) {
+    const re = new RegExp(`\\b${escapeRegex(term)}\\b`, 'gi');
+    out = out.replace(re, (m) => ' '.repeat(m.length));
+  }
+  return out;
+}
+
+function countEmojis(text) {
+  const matches = text.match(EMOJI_RE);
+  return matches ? matches.length : 0;
+}
+
+function countWords(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+export function lintText(rawText, options = {}) {
+  const { type, file = '<stdin>', noAiTrailers = false } = options;
+  if (!type || !RULES.typeLimits[type]) {
+    throw new Error(
+      `unknown --type "${type ?? ''}". Expected one of: ${VALID_TYPES.join(', ')}.`,
+    );
+  }
+
+  const limits = RULES.typeLimits[type];
+  const isMarkdown = MARKDOWN_TYPES.has(type);
+  const text = rawText.replace(/\r\n/g, '\n');
+  const lines = text.split('\n');
+  const findings = [];
+
+  const push = (severity, rule, message, line = 1) => {
+    findings.push({ file, line, severity, rule, message });
+  };
+
+  // Track ignore directives, YAML frontmatter, and fenced code blocks.
+  let ignored = false;
+  let inFence = false;
+  let fenceChar = '';
+  let inFrontmatter = isMarkdown && lines[0] === '---';
+  const activeProseLines = [];
+  let firstContentLine = null;
+  let headingEmojis = 0;
+  let totalEmojis = 0;
+  let totalExclamations = 0;
+  let totalEmDashes = 0;
+  let totalWords = 0;
+
+  for (let idx = 0; idx < lines.length; idx += 1) {
+    const lineNum = idx + 1;
+    const rawLine = lines[idx];
+    const trimmed = rawLine.trim();
+
+    if (inFrontmatter) {
+      if (idx > 0 && trimmed === '---') {
+        inFrontmatter = false;
+      }
+      continue;
+    }
+
+    if (/<!--\s*simply-lint:\s*ignore-start\s*-->/i.test(rawLine)) {
+      ignored = true;
+      continue;
+    }
+    if (/<!--\s*simply-lint:\s*ignore-end\s*-->/i.test(rawLine)) {
+      ignored = false;
+      continue;
+    }
+    if (ignored) continue;
+
+    if (isMarkdown) {
+      const fenceMatch = trimmed.match(/^(`{3,}|~{3,})/);
+      if (fenceMatch) {
+        if (!inFence) {
+          inFence = true;
+          fenceChar = fenceMatch[1][0];
+        } else if (trimmed.startsWith(fenceChar.repeat(3))) {
+          inFence = false;
+          fenceChar = '';
+        }
+        continue;
+      }
+      if (inFence) continue;
+    }
+
+    if (trimmed && !trimmed.startsWith('#') && !trimmed.startsWith('<!--') && firstContentLine === null) {
+      firstContentLine = { text: trimmed, line: lineNum };
+    }
+
+    const proseLine = isMarkdown ? stripInlineCode(rawLine) : rawLine;
+    activeProseLines.push({ raw: rawLine, prose: proseLine, line: lineNum });
+
+    const emojiCount = countEmojis(proseLine);
+    totalEmojis += emojiCount;
+    if (isMarkdown && /^#{1,6}\s/.test(trimmed)) {
+      headingEmojis += emojiCount;
+    }
+    totalExclamations += (proseLine.match(/!/g) || []).length;
+    totalEmDashes += (proseLine.match(/—/g) || []).length;
+    totalWords += countWords(proseLine);
+  }
+
+  // Platform and structural limits for short single/two-line types.
+  if (limits.maxChars !== undefined || limits.maxLines !== undefined) {
+    const trimmedAll = text.trim();
+    const nonEmptyLines = trimmedAll ? trimmedAll.split('\n') : [];
+    if (limits.maxLines !== undefined && nonEmptyLines.length > limits.maxLines) {
+      push(
+        'error',
+        'max-lines',
+        `${type} has ${nonEmptyLines.length} lines; max allowed is ${limits.maxLines}.`,
+        1,
+      );
+    }
+    if (limits.maxChars !== undefined && trimmedAll.length > limits.maxChars) {
+      push(
+        'error',
+        'max-chars',
+        `${type} is ${trimmedAll.length} characters; max allowed is ${limits.maxChars}.`,
+        1,
+      );
+    }
+  }
+
+  if (type === 'commit' || type === 'pr-title') {
+    const subjectLine = (lines.find((l) => l.trim().length > 0) || '').trim();
+    const subjectIdx = lines.findIndex((l) => l.trim().length > 0) + 1 || 1;
+    if (limits.maxSubjectChars && subjectLine.length > limits.maxSubjectChars) {
+      push(
+        'error',
+        'max-subject-chars',
+        `Subject is ${subjectLine.length} characters; max allowed is ${limits.maxSubjectChars}.`,
+        subjectIdx,
+      );
+    }
+    if (limits.requireConventional && !CONVENTIONAL_RE.test(subjectLine)) {
+      push(
+        'error',
+        'conventional-commit',
+        'Commit subject must use Conventional Commits format: type(scope): summary.',
+        subjectIdx,
+      );
+    }
+    if (limits.forbidSubjectPeriod && /\.$/.test(subjectLine)) {
+      push('error', 'subject-period', 'Remove the trailing period from the subject line.', subjectIdx);
+    }
+  }
+
+  // Emoji limits.
+  if (limits.forbidEmoji && totalEmojis > 0) {
+    push('error', 'forbid-emoji', `Found ${totalEmojis} emoji(s); ${type} must not contain decorative emojis.`, 1);
+  } else if (limits.maxEmojis !== undefined && totalEmojis > limits.maxEmojis) {
+    push('error', 'max-emojis', `Found ${totalEmojis} emoji(s); max allowed for ${type} is ${limits.maxEmojis}.`, 1);
+  }
+  if (limits.maxHeadingEmojis !== undefined && headingEmojis > limits.maxHeadingEmojis) {
+    push('error', 'heading-emoji', `Found ${headingEmojis} emoji(s) in headings; remove heading emojis.`, 1);
+  }
+
+  // Exclamation mark limit.
+  if (limits.maxExclamationMarks !== undefined && totalExclamations > limits.maxExclamationMarks) {
+    push(
+      'warning',
+      'exclamation-marks',
+      `Found ${totalExclamations} exclamation marks; keep at most ${limits.maxExclamationMarks} for ${type}.`,
+      1,
+    );
+  }
+
+  // Em-dash density warning (never fails on a single dash in a long doc).
+  if (limits.maxEmDashPer500Words !== undefined && totalEmDashes > 0) {
+    const allowed = Math.max(1, Math.ceil((Math.max(totalWords, 1) / 500) * limits.maxEmDashPer500Words));
+    if (totalEmDashes > allowed) {
+      push(
+        'warning',
+        'em-dash-density',
+        `Found ${totalEmDashes} em dashes across ${totalWords} words (suggested max: ${allowed}). Prefer commas, periods, or colons.`,
+        1,
+      );
+    }
+  }
+
+  // Filler opener check on first visible non-heading line.
+  if (firstContentLine) {
+    const cleanedFirst = isMarkdown ? stripInlineCode(firstContentLine.text) : firstContentLine.text;
+    for (const pattern of RULES.fillerOpeners) {
+      const re = new RegExp(pattern, 'i');
+      if (re.test(cleanedFirst)) {
+        push('error', 'filler-opener', `Remove filler opener matching "${pattern}".`, firstContentLine.line);
+        break;
+      }
+    }
+  }
+
+  // Line-by-line vocabulary, placeholder, jargon, and AI trailer checks.
+  const bannedMatchers = RULES.bannedPhrases.map((p) => ({ phrase: p, re: buildPhraseRegex(p) }));
+  const warningMatchers = RULES.warningTerms.map((t) => ({
+    term: t,
+    re: new RegExp(`\\b${escapeRegex(t)}\\b`, 'i'),
+  }));
+  const jargonMatchers = (RULES.jargonWarnings || []).map((t) => ({
+    term: t,
+    re: new RegExp(`\\b${escapeRegex(t)}\\b`, 'i'),
+  }));
+  const placeholderMatchers = RULES.placeholderPatterns.map((p) => ({ pattern: p, re: new RegExp(p, 'i') }));
+  const aiTrailerMatchers = (RULES.aiTrailerPatterns || []).map((p) => new RegExp(p, 'i'));
+  const allowTerms = RULES.allowTerms || [];
+
+  for (const item of activeProseLines) {
+    const { raw, prose, line } = item;
+
+    // Placeholders apply even outside markdown code fences.
+    for (const { pattern, re } of placeholderMatchers) {
+      if (re.test(prose)) {
+        push('error', 'placeholder', `Remove placeholder text matching "${pattern}".`, line);
+      }
+    }
+
+    // Banned phrases.
+    for (const { phrase, re } of bannedMatchers) {
+      if (re.test(prose)) {
+        push('error', 'banned-phrase', `Replace banned hype or filler phrase "${phrase}".`, line);
+      }
+    }
+
+    // Context-aware warning terms (respect allowTerms).
+    const maskedProse = maskAllowTerms(prose, allowTerms);
+    for (const { term, re } of warningMatchers) {
+      if (re.test(maskedProse)) {
+        push('warning', 'warning-term', `Review term "${term}" in context; prefer a concrete or plain word.`, line);
+      }
+    }
+
+    // Insider jargon warning for public summaries.
+    if (limits.warnJargon) {
+      for (const { term, re } of jargonMatchers) {
+        if (re.test(prose)) {
+          push(
+            'warning',
+            'plain-language',
+            `Insider term "${term}" in ${type}: check the 3-second friend test and use plain words if possible.`,
+            line,
+          );
+        }
+      }
+    }
+
+    // AI trailer check.
+    if (type === 'commit' || type === 'pr') {
+      if (aiTrailerMatchers.some((re) => re.test(raw.trim()))) {
+        push(
+          noAiTrailers ? 'error' : 'warning',
+          'ai-trailer',
+          noAiTrailers
+            ? 'Remove AI attribution trailer (--no-ai-trailers is enabled).'
+            : 'AI attribution trailer detected; remove if repository policy forbids it.',
+          line,
+        );
+      }
+    }
+  }
+
+  return findings;
+}
+
+function formatTextReport(findings) {
+  if (findings.length === 0) return 'OK: 0 errors, 0 warnings.';
+  const lines = findings.map(
+    (f) => `${f.file}:${f.line} [${f.severity}] ${f.rule}: ${f.message}`,
+  );
+  const errors = findings.filter((f) => f.severity === 'error').length;
+  const warnings = findings.filter((f) => f.severity === 'warning').length;
+  lines.push(`\nSummary: ${errors} error(s), ${warnings} warning(s).`);
+  return lines.join('\n');
+}
+
+async function readStdin() {
+  const chunks = [];
+  for await (const chunk of process.stdin) {
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+async function main() {
+  let opts;
+  try {
+    opts = parseArgs(process.argv.slice(2));
+  } catch (err) {
+    console.error(`Error: ${err.message}`);
+    process.exit(1);
+  }
+
+  if (opts.help) {
+    printHelp();
+    process.exit(0);
+  }
+
+  if (!opts.type || !RULES.typeLimits[opts.type]) {
+    console.error(
+      `Error: unknown --type "${opts.type ?? ''}".\nExpected one of: ${VALID_TYPES.join(', ')}.`,
+    );
+    process.exit(1);
+  }
+
+  if (!opts.stdin && opts.files.length === 0) {
+    console.error('Error: provide at least one file path or pass --stdin.');
+    process.exit(1);
+  }
+
+  const allFindings = [];
+  if (opts.stdin) {
+    const content = await readStdin();
+    allFindings.push(...lintText(content, { type: opts.type, file: '<stdin>', noAiTrailers: opts.noAiTrailers }));
+  } else {
+    for (const filePath of opts.files) {
+      if (!fs.existsSync(filePath)) {
+        console.error(`Error: file not found: ${filePath}`);
+        process.exit(1);
+      }
+      const content = fs.readFileSync(filePath, 'utf8');
+      allFindings.push(...lintText(content, { type: opts.type, file: filePath, noAiTrailers: opts.noAiTrailers }));
+    }
+  }
+
+  if (opts.json) {
+    console.log(JSON.stringify({ findings: allFindings }, null, 2));
+  } else {
+    console.log(formatTextReport(allFindings));
+  }
+
+  const hasErrors = allFindings.some((f) => f.severity === 'error');
+  const hasWarnings = allFindings.some((f) => f.severity === 'warning');
+  process.exit(hasErrors || (opts.strict && hasWarnings) ? 1 : 0);
+}
+
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+if (isDirectRun) {
+  main();
+}

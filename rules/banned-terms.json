@@ -1,0 +1,212 @@
+{
+  "bannedPhrases": [
+    "in today's fast-paced",
+    "in the ever-evolving",
+    "it's worth noting",
+    "it is worth noting",
+    "it's important to note",
+    "it is important to note",
+    "needless to say",
+    "without further ado",
+    "let's dive in",
+    "let's dive into",
+    "dive deep into",
+    "delve into",
+    "game-changer",
+    "game changer",
+    "take your .* to the next level",
+    "to the next level",
+    "unlock the power",
+    "unleash the power",
+    "unleash the full potential",
+    "harness the power",
+    "look no further",
+    "one-stop shop",
+    "one-stop solution",
+    "revolutionize the way",
+    "supercharge your",
+    "elevate your",
+    "empower developers",
+    "built with love",
+    "made with love",
+    "a testament to",
+    "stands out as",
+    "at its core",
+    "out of the box magic",
+    "magic happens",
+    "blazingly fast",
+    "blazing fast",
+    "cutting-edge",
+    "next-generation",
+    "state-of-the-art",
+    "comprehensive suite",
+    "robust and scalable",
+    "seamless experience",
+    "effortless experience",
+    "rest assured",
+    "happy to help",
+    "hope this helps",
+    "feel free to reach out",
+    "don't hesitate to",
+    "do not hesitate to",
+    "let me know if you need",
+    "if you have any questions",
+    "happy coding"
+  ],
+  "warningTerms": [
+    "leverage",
+    "leveraging",
+    "utilize",
+    "utilizing",
+    "synergy",
+    "holistic",
+    "robust",
+    "scalable",
+    "streamline",
+    "streamlined",
+    "empower",
+    "empowering",
+    "paradigm",
+    "seamless",
+    "seamlessly",
+    "effortless",
+    "effortlessly",
+    "intuitive",
+    "comprehensive",
+    "innovative",
+    "bespoke",
+    "meticulous",
+    "meticulously",
+    "pivotal",
+    "crucial",
+    "tapestry",
+    "embark",
+    "foster",
+    "underscore",
+    "boasts",
+    "plethora",
+    "myriad",
+    "battle-tested",
+    "production-ready",
+    "enterprise-grade",
+    "lightning-fast",
+    "supercharge",
+    "revolutionize",
+    "delve",
+    "unleash",
+    "unlock",
+    "elevate",
+    "simply put",
+    "stay tuned",
+    "exciting"
+  ],
+  "allowTerms": [
+    "agent harness",
+    "test harness",
+    "harness",
+    "harnesses",
+    "runtime",
+    "pipeline",
+    "workflow"
+  ],
+  "jargonWarnings": [
+    "coding-agent harness",
+    "agentic",
+    "mcp server",
+    "subagent",
+    "orchestration layer",
+    "vector store",
+    "rag pipeline",
+    "zero-friction",
+    "turnkey"
+  ],
+  "fillerOpeners": [
+    "^(sure|certainly|absolutely|of course|definitely|great question)[!.,\\s]",
+    "^(here is|here's|below is) (the |a |an )?(updated |new |revised |proposed |draft |concise )?",
+    "^i['’]d be happy to\\b",
+    "^happy to\\b",
+    "^in this (pr|pull request|commit|readme|section|document),? (i|we) (will|have|are)\\b",
+    "^this (pr|pull request|commit) aims to\\b"
+  ],
+  "placeholderPatterns": [
+    "\\blorem ipsum\\b",
+    "\\bTBD\\b",
+    "\\bTODO:\\s",
+    "\\bFIXME:\\s",
+    "\\binsert (description|text|details|content) here\\b",
+    "\\byour project name\\b"
+  ],
+  "aiTrailerPatterns": [
+    "^Co-authored-by:.*\\b(claude|copilot|cursor|chatgpt|gpt-\\d|gemini|codex|windsurf|aider|devin|anthropic|openai)\\b",
+    "^Generated (with|by)\\b.*\\b(AI|Claude|Copilot|ChatGPT|Gemini|Codex|LLM)\\b",
+    "^Signed-off-by:.*\\b(claude|copilot|codex|gemini)\\b"
+  ],
+  "typeLimits": {
+    "about": {
+      "maxChars": 350,
+      "maxLines": 1,
+      "forbidEmoji": false,
+      "maxEmojis": 1,
+      "warnJargon": true
+    },
+    "meta": {
+      "maxChars": 160,
+      "maxLines": 2,
+      "forbidEmoji": true,
+      "warnJargon": true
+    },
+    "commit": {
+      "maxSubjectChars": 72,
+      "requireConventional": true,
+      "forbidSubjectPeriod": true,
+      "forbidEmoji": true
+    },
+    "pr-title": {
+      "maxSubjectChars": 72,
+      "forbidSubjectPeriod": true,
+      "forbidEmoji": true
+    },
+    "pr": {
+      "forbidEmoji": false,
+      "maxHeadingEmojis": 0
+    },
+    "review": {
+      "forbidEmoji": true
+    },
+    "readme": {
+      "forbidEmoji": false,
+      "maxHeadingEmojis": 0,
+      "maxExclamationMarks": 1,
+      "maxEmDashPer500Words": 3
+    },
+    "changelog": {
+      "forbidEmoji": true
+    },
+    "release": {
+      "forbidEmoji": true
+    },
+    "docs": {
+      "forbidEmoji": false,
+      "maxHeadingEmojis": 0,
+      "maxEmDashPer500Words": 4
+    },
+    "issue": {
+      "forbidEmoji": true
+    },
+    "comment": {
+      "forbidEmoji": true
+    },
+    "cli": {
+      "forbidEmoji": true
+    },
+    "post": {
+      "forbidEmoji": false,
+      "maxHeadingEmojis": 0,
+      "maxExclamationMarks": 1,
+      "warnJargon": true
+    },
+    "notice": {
+      "forbidEmoji": true
+    }
+  }
+}

@@ -23,7 +23,7 @@ Owner — integration maintainer. Depends on M1.
 
 - [ ] Test fresh installs, updates and removal in disposable Codex, Gemini CLI and Claude Code profiles. Record client versions, OS, paths with spaces and discovery logs.
 - [ ] Ask each client to edit an About, a README and a commit in a different project directory. Verify correct template selection, resolution of the skill's script and preservation of unrelated files.
-- [ ] Cover every artifact type with one accepted and one rejected fixture. Add Markdown edge cases for lists, quotations and unmatched delimiters. Document unsupported syntax.
+- [x] Cover every artifact type with one accepted and one rejected fixture. Add Markdown edge cases for lists, quotations and unmatched delimiters. Document unsupported syntax.
 - [ ] Test the action from another repository pinned to a commit. Cover a missing file, warnings in strict mode and paths with spaces.
 
 Exit when all nine agent tasks and the external action checks work, or document excluded clients before narrowing support. Block release for silent skipped checks or unexpected file edits.
@@ -44,7 +44,7 @@ Proposed gates for each model are mean clarity gain of at least 0.3 on a five-po
 Owner — release maintainer. Depends on M2 and M3.
 
 - [ ] Verify registry scope ownership, package name and license. Review `npm pack --dry-run` contents and exclude local data.
-- [ ] Add a changelog, versioning policy, contribution guide and tested upgrade instructions. Link each supported entry point from the README.
+- [x] Add a changelog, versioning policy, contribution guide and tested upgrade instructions. Link each supported entry point from the README.
 - [ ] With release approval, publish the reviewed tarball, tag the same commit and document pinned npm and Action usage. Verify both from clean consumer projects.
 - [ ] If a release breaks consumers, deprecate the affected version, recommend the previous working pin and publish a tested patch. Preserve existing tags.
 

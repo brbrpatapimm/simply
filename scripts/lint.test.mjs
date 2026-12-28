@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lintText } from './lint.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
 const LINT_BIN = path.join(__dirname, 'lint.mjs');
 
 test('plain-language About passes with zero findings across varied lengths', () => {
@@ -178,4 +180,67 @@ test('inline examples cannot silence later prose', () => {
 
 test('a leading horizontal rule alone does not hide prose', () => {
   assert.equal(lintText('---\nGame-changer.', { type: 'docs' })[0].line, 2);
+});
+
+test('all 15 artifact types have passing and failing fixtures', () => {
+  const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'rules/banned-terms.json'), 'utf8'));
+  const { artifactFixtures } = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/fixtures.json'), 'utf8'));
+  const expectedTypes = Object.keys(rules.typeLimits).sort();
+  assert.deepEqual(Object.keys(artifactFixtures).sort(), expectedTypes);
+
+  for (const type of expectedTypes) {
+    const fixture = artifactFixtures[type];
+    assert.deepEqual(lintText(fixture.accept, { type }), [], `expected accept fixture for ${type} to pass`);
+    const rejected = lintText(fixture.reject, { type });
+    assert.equal(
+      rejected.some((f) => f.rule === fixture.expectedRule && f.severity === fixture.expectedSeverity),
+      true,
+      `expected reject fixture for ${type} to report ${fixture.expectedSeverity}:${fixture.expectedRule}, got ${JSON.stringify(rejected)}`,
+    );
+  }
+});
+
+test('markdown edge cases handle lists, blockquotes, multi-backtick spans, and unmatched delimiters', () => {
+  const listFindings = lintText('- Game-changer.\n* Also blazingly fast.', { type: 'docs' });
+  assert.deepEqual(listFindings.map((f) => [f.rule, f.line]), [
+    ['banned-phrase', 1],
+    ['banned-phrase', 2],
+  ]);
+
+  const quoteFindings = lintText('> Game-changer in a quote.', { type: 'docs' });
+  assert.equal(quoteFindings.some((f) => f.rule === 'banned-phrase' && f.line === 1), true);
+
+  const quoteDirective = lintText('> <!-- simply-lint: ignore-start -->\nGame-changer.', { type: 'docs' });
+  assert.equal(quoteDirective.some((f) => f.rule === 'banned-phrase' && f.line === 2), true);
+
+  const indentedFence = lintText('- item\n  ```md\n  Game-changer.\n  ```\nClean line.', { type: 'docs' });
+  assert.deepEqual(indentedFence, []);
+
+  assert.deepEqual(lintText('Example `` `Game-changer.` ``\nClean line.', { type: 'docs' }), []);
+  const afterDoubleTick = lintText('Example `` `ok` `` Game-changer.', { type: 'docs' });
+  assert.equal(afterDoubleTick.some((f) => f.rule === 'banned-phrase' && f.line === 1), true);
+
+  const unclosedTick = lintText('A `broken tick\nGame-changer.', { type: 'docs' });
+  assert.equal(unclosedTick.some((f) => f.rule === 'banned-phrase' && f.line === 2), true);
+
+  const unclosedFence = lintText('Intro.\n```md\nGame-changer.', { type: 'docs' });
+  assert.deepEqual(
+    unclosedFence.map((f) => [f.rule, f.line, f.severity]),
+    [['unclosed-fence', 2, 'warning']],
+  );
+
+  const unclosedIgnore = lintText(`Intro.\n${start}\nGame-changer.`, { type: 'docs' });
+  assert.deepEqual(
+    unclosedIgnore.map((f) => [f.rule, f.line, f.severity]),
+    [['unclosed-ignore', 2, 'warning']],
+  );
+
+  const strayEnd = lintText(`${end}\nGame-changer.`, { type: 'docs' });
+  assert.deepEqual(
+    strayEnd.map((f) => [f.rule, f.line, f.severity]),
+    [
+      ['unmatched-ignore-end', 1, 'warning'],
+      ['banned-phrase', 2, 'error'],
+    ],
+  );
 });

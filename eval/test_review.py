@@ -26,6 +26,9 @@ with TemporaryDirectory() as temp:
                                 ([5, 5, 5, 1] if name == "simply" else [1, 1, 1, 0])])
     result = subprocess.check_output(command + ["score", temp, *paths], text=True)
     assert "simply {'clear': 5.0" in result and "baseline {'clear': 1.0" in result
+    assert "diff {'clear': 4.0" in result
+    assert "simply_wins': 60, 'ties': 0, 'baseline_wins': 0" in result
+    assert "grounding_failures {'baseline': 60, 'simply': 0}" in result
     paths[0].write_text("repo\n")
     assert subprocess.run(command + ["score", temp, *paths], capture_output=True).returncode != 0
     print("Blinding, scoring and incomplete review checks passed")

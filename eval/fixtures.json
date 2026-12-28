@@ -1,0 +1,94 @@
+{
+  "artifactFixtures": {
+    "about": {
+      "accept": "Convert CSV files to JSON from the command line without external dependencies.",
+      "reject": "Game-changer tool that leverages cutting-edge AI to convert CSV to JSON.",
+      "expectedRule": "banned-phrase",
+      "expectedSeverity": "error"
+    },
+    "meta": {
+      "accept": "Check English repository text for filler, hype, and formatting issues.",
+      "reject": "Check your docs and supercharge your workflow today.",
+      "expectedRule": "banned-phrase",
+      "expectedSeverity": "error"
+    },
+    "commit": {
+      "accept": "fix(auth): redirect expired sessions back to /login",
+      "reject": "Updated files and fixed lots of bugs in the auth handler.",
+      "expectedRule": "subject-period",
+      "expectedSeverity": "error"
+    },
+    "pr-title": {
+      "accept": "fix(cli): reject unknown --type values",
+      "reject": "fix(cli): reject unknown --type values.",
+      "expectedRule": "subject-period",
+      "expectedSeverity": "error"
+    },
+    "pr": {
+      "accept": "## Summary\n\nReject unknown `--type` values in both the CLI and API.\n\n## Verification\n\n- `npm test` passed.",
+      "reject": "## 🚀 Summary\n\nThis PR aims to reject unknown `--type` values.",
+      "expectedRule": "heading-emoji",
+      "expectedSeverity": "error"
+    },
+    "review": {
+      "accept": "Lines 42-48 skip inherited property checks. Check `Object.hasOwn` or `Object.keys` instead.",
+      "reject": "Happy to help! Looks great! 🚀",
+      "expectedRule": "forbid-emoji",
+      "expectedSeverity": "error"
+    },
+    "readme": {
+      "accept": "# csvtool\n\nConvert CSV files to JSON from the command line.\n\n## Usage\n\nRun `csvtool input.csv`.\n",
+      "reject": "# 🚀 csvtool\n\nSupercharge your data pipeline with a cutting-edge parser.\n",
+      "expectedRule": "heading-emoji",
+      "expectedSeverity": "error"
+    },
+    "changelog": {
+      "accept": "## 0.2.0\n\n### Fixed\n\n- Reject inherited property names passed to `--type`.\n",
+      "reject": "## 0.2.0\n\n- Built with love to deliver a seamless experience.\n",
+      "expectedRule": "banned-phrase",
+      "expectedSeverity": "error"
+    },
+    "release": {
+      "accept": "## Changes\n\n- Add `--strict` exit code support for CI runs.\n\n## Upgrade\n\nNo breaking changes.\n",
+      "reject": "## Release 🎉\n\nLook no further for a faster release.\n",
+      "expectedRule": "forbid-emoji",
+      "expectedSeverity": "error"
+    },
+    "docs": {
+      "accept": "# Configuration\n\nSet `STRICT=true` to exit with status `1` on warnings.\n",
+      "reject": "# Configuration\n\nTODO: document the remaining flags here.\n",
+      "expectedRule": "placeholder",
+      "expectedSeverity": "error"
+    },
+    "issue": {
+      "accept": "### Problem\n\nRunning `--type constructor` exits with status `0` instead of `1`.\n",
+      "reject": "### Problem\n\nInsert description here.\n",
+      "expectedRule": "placeholder",
+      "expectedSeverity": "error"
+    },
+    "comment": {
+      "accept": "Skip empty lines so trailing newlines do not fail the line limit check.",
+      "reject": "This is a game-changer helper function.",
+      "expectedRule": "banned-phrase",
+      "expectedSeverity": "error"
+    },
+    "cli": {
+      "accept": "Error: file not found: docs/guide.md\nCheck the path and try again.",
+      "reject": "Error: file not found. Don't hesitate to try again! 😊",
+      "expectedRule": "forbid-emoji",
+      "expectedSeverity": "error"
+    },
+    "post": {
+      "accept": "We built a small Node CLI that checks READMEs and commits for filler phrases. It runs locally with no runtime dependencies.",
+      "reject": "We are thrilled to unveil a game-changer! Take your docs to the next level!",
+      "expectedRule": "banned-phrase",
+      "expectedSeverity": "error"
+    },
+    "notice": {
+      "accept": "Support for Node 16 ends on 2027-01-15. Upgrade to Node 18 or newer.",
+      "reject": "Node 16 support is ending. 🚀 Feel free to reach out if you have any questions.",
+      "expectedRule": "forbid-emoji",
+      "expectedSeverity": "error"
+    }
+  }
+}

@@ -67,7 +67,7 @@ After checkout and Node setup, run the composite action in [action.yml](action.y
 - **Issues and Code** ([templates/issues-and-code.md](templates/issues-and-code.md)): issue forms, triage replies, docstrings, comments, CLI help and errors (`--type issue`, `comment`, `cli`).
 - **Launch and Notice** ([templates/launch-and-social.md](templates/launch-and-social.md)): Show HN, Reddit, Discord, X posts, funding blurbs, deprecation notices (`--type post`, `notice`).
 
-Supporting files live in [rules/anti-slop.md](rules/anti-slop.md), [rules/grounding.md](rules/grounding.md), [rules/banned-terms.json](rules/banned-terms.json), [examples/before-after.md](examples/before-after.md), [eval/README.md](eval/README.md), [research/README.md](research/README.md), [ROADMAP.md](ROADMAP.md), and `scripts/validate_skill.py`.
+Supporting files live in [rules/anti-slop.md](rules/anti-slop.md), [rules/grounding.md](rules/grounding.md), [rules/banned-terms.json](rules/banned-terms.json), [examples/before-after.md](examples/before-after.md), [eval/README.md](eval/README.md), [research/README.md](research/README.md), [ROADMAP.md](ROADMAP.md), [COMPATIBILITY.md](COMPATIBILITY.md), [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), and `scripts/validate_skill.py`.
 
 ## Linter Checks
 

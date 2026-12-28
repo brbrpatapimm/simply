@@ -101,7 +101,40 @@ function buildPhraseRegex(phrase) {
 }
 
 function stripInlineCode(line) {
-  return line.replace(/`[^`]*`/g, (m) => ' '.repeat(m.length));
+  let out = '';
+  let i = 0;
+  while (i < line.length) {
+    if (line[i] !== '`') {
+      out += line[i];
+      i += 1;
+      continue;
+    }
+    let tickEnd = i;
+    while (tickEnd < line.length && line[tickEnd] === '`') tickEnd += 1;
+    const tickLen = tickEnd - i;
+    let search = tickEnd;
+    let closeStart = -1;
+    while (search < line.length) {
+      const nextTick = line.indexOf('`', search);
+      if (nextTick === -1) break;
+      let nextEnd = nextTick;
+      while (nextEnd < line.length && line[nextEnd] === '`') nextEnd += 1;
+      if (nextEnd - nextTick === tickLen) {
+        closeStart = nextTick;
+        break;
+      }
+      search = nextEnd;
+    }
+    if (closeStart !== -1) {
+      const spanEnd = closeStart + tickLen;
+      out += ' '.repeat(spanEnd - i);
+      i = spanEnd;
+    } else {
+      out += line.slice(i, tickEnd);
+      i = tickEnd;
+    }
+  }
+  return out;
 }
 
 function maskAllowTerms(text, allowTerms) {
@@ -145,7 +178,9 @@ export function lintText(rawText, options = {}) {
 
   // Track ignore directives, YAML frontmatter, and fenced code blocks.
   let ignored = false;
+  let ignoreStartLine = 0;
   let fence = '';
+  let fenceOpenLine = 0;
   let inFrontmatter = isMarkdown && lines[0] === '---' && lines.slice(1).some(line => line.trim() === '---');
   const activeProseLines = [];
   let firstContentLine = null;
@@ -176,19 +211,33 @@ export function lintText(rawText, options = {}) {
     // Examples inside code fences cannot open or close an ignore region.
     if (isMarkdown) {
       if (fence) {
-        if (trimmed.startsWith(fence) && /^(?:`+|~+)$/.test(trimmed)) fence = '';
+        if (trimmed.startsWith(fence) && /^(?:`+|~+)$/.test(trimmed)) {
+          fence = '';
+          fenceOpenLine = 0;
+        }
         continue;
       }
       const opening = trimmed.match(/^(`{3,}|~{3,})(.*)$/);
       if (opening && (opening[1][0] === '~' || !opening[2].includes('`'))) {
         fence = opening[1];
+        fenceOpenLine = lineNum;
         continue;
       }
     }
 
     const directive = trimmed.match(/^<!--\s*simply-lint:\s*ignore-(start|end)\s*-->$/i);
     if (directive) {
-      ignored = directive[1].toLowerCase() === 'start';
+      if (directive[1].toLowerCase() === 'start') {
+        if (!ignored) {
+          ignored = true;
+          ignoreStartLine = lineNum;
+        }
+      } else if (ignored) {
+        ignored = false;
+        ignoreStartLine = 0;
+      } else {
+        push('warning', 'unmatched-ignore-end', 'Found ignore-end directive with no matching ignore-start.', lineNum);
+      }
       continue;
     }
     if (ignored) continue;
@@ -216,6 +265,13 @@ export function lintText(rawText, options = {}) {
     totalExclamations += (proseLine.match(/!/g) || []).length;
     totalEmDashes += (proseLine.match(/—/g) || []).length;
     totalWords += countWords(proseLine);
+  }
+
+  if (isMarkdown && fence) {
+    push('warning', 'unclosed-fence', 'Fenced code block is not closed; remaining text was skipped.', fenceOpenLine);
+  }
+  if (ignored) {
+    push('warning', 'unclosed-ignore', 'Ignore block is not closed; remaining text was skipped.', ignoreStartLine);
   }
 
   // Platform and structural limits for short single/two-line types.

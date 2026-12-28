@@ -23,7 +23,7 @@ jobs:
         run: node --test scripts/lint.test.mjs
       - name: Self-lint docs and templates
         run: |
-          node scripts/lint.mjs --type docs SKILL.md ROADMAP.md eval/README.md research/README.md rules/anti-slop.md rules/grounding.md templates/meta.md templates/readme.md templates/git-and-prs.md templates/releases-and-docs.md templates/issues-and-code.md templates/launch-and-social.md examples/before-after.md
+          node scripts/lint.mjs --type docs SKILL.md ROADMAP.md CHANGELOG.md CONTRIBUTING.md COMPATIBILITY.md eval/README.md research/README.md rules/anti-slop.md rules/grounding.md templates/meta.md templates/readme.md templates/git-and-prs.md templates/releases-and-docs.md templates/issues-and-code.md templates/launch-and-social.md examples/before-after.md
           node scripts/lint.mjs --type readme README.md
           node scripts/lint.mjs --type about --stdin <<< "Helps AI coding tools write clear, human-sounding READMEs, commits, and repo docs without hype or jargon."
       - uses: actions/setup-python@v6
@@ -33,6 +33,7 @@ jobs:
       - run: python scripts/validate_skill.py
       - run: python research/about.py
       - run: node eval/benchmark.mjs
+      - run: node eval/test_holdout.mjs
       - run: python eval/test_review.py
       - uses: ./
         with:

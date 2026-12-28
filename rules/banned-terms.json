@@ -157,7 +157,7 @@
     },
     "commit": {
       "maxSubjectChars": 72,
-      "requireConventional": true,
+      "requireConventional": false,
       "forbidSubjectPeriod": true,
       "forbidEmoji": true
     },

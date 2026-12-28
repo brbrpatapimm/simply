@@ -4,11 +4,21 @@ Write commits and pull requests so a reviewer understands *what changed* and *wh
 
 ## Commit Message
 
-- Format: `type(scope): imperative summary` (scope optional)
-- Subject line: max 72 characters, lowercase type, no trailing period, zero emojis.
-- Body (when non-trivial): explain why the change was needed and any trade-off or breaking impact. Wrap at ~72 characters.
-- Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
-- Breaking change: append `!` (`feat!:`) or add a `BREAKING CHANGE:` footer explaining the migration.
+Check `git log -n 10 --oneline` first and **follow the repository's existing style**. In our top-50 sample (500 commits), median subject length was 57 characters, only 36.8% used Conventional Commits, 0% used subject emojis, and 23.4% carried AI trailers.
+
+Common styles across top repositories:
+
+- **Conventional Commits** (`type(scope): summary`): `fix(desktop): cap /btw panel tab title width (#76827)`
+- **Area prefix** (`area: summary` or `[area] summary`): `envconfig: keep proxy credentials out of the log` or `[DOM] Remove the IE9 fallback (#38916)`
+- **Plain imperative** (`Summary`): `Roll pub packages (#199393)`
+
+Rules across all styles:
+
+- Subject line: max 72 characters (aim near 50-60), concrete imperative verb (`keep`, `leave`, `cap`, `remove`, `move`, `add`), no trailing period, zero emojis.
+- Avoid empty subjects like `Updated files` or `Fix bug`.
+- Body (when non-trivial): explain *why* the change was needed and any trade-off or breaking impact. Wrap at ~72 characters.
+- Enforce Conventional Commits only when the repository uses it: `node scripts/lint.mjs --type commit --conventional`.
+- Breaking change (Conventional mode): append `!` (`feat!:`) or add a `BREAKING CHANGE:` footer explaining the migration.
 - AI trailers (`Co-authored-by: Claude...`, `Generated with...`): omit when repository policy forbids them; check with `node scripts/lint.mjs --no-ai-trailers --type commit`.
 
 ```text

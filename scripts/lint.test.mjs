@@ -62,18 +62,33 @@ test('heading emojis are errors in readme while single em-dash is allowed', () =
   assert.equal(findings.some((f) => f.rule === 'em-dash-density'), false);
 });
 
-test('commit validation enforces Conventional Commits, length, period, and optional AI trailers', () => {
+test('commit validation follows repo style by default and supports opt-in --conventional', () => {
+  const repoStyles = [
+    'fix(desktop): cap /btw panel tab title width (#76827)',
+    'envconfig: keep proxy credentials out of the log',
+    '[DOM] Remove the IE9 fallback to event.srcElement (#38916)',
+    'Roll pub packages (#199393)',
+  ];
+  for (const subject of repoStyles) {
+    assert.deepEqual(lintText(subject, { type: 'commit', noAiTrailers: true }), []);
+  }
+
   const bad = 'Updated files.\n\nCo-authored-by: Claude <noreply@anthropic.com>';
-  const warnRun = lintText(bad, { type: 'commit' });
-  assert.equal(warnRun.some((f) => f.rule === 'conventional-commit'), true);
-  assert.equal(warnRun.some((f) => f.rule === 'subject-period'), true);
-  assert.equal(warnRun.find((f) => f.rule === 'ai-trailer')?.severity, 'warning');
+  const defaultRun = lintText(bad, { type: 'commit' });
+  assert.equal(defaultRun.some((f) => f.rule === 'conventional-commit'), false);
+  assert.equal(defaultRun.find((f) => f.rule === 'vague-commit')?.severity, 'warning');
+  assert.equal(defaultRun.some((f) => f.rule === 'subject-period'), true);
+  assert.equal(defaultRun.find((f) => f.rule === 'ai-trailer')?.severity, 'warning');
 
-  const strictRun = lintText(bad, { type: 'commit', noAiTrailers: true });
-  assert.equal(strictRun.find((f) => f.rule === 'ai-trailer')?.severity, 'error');
+  const convRun = lintText('server: leave query strings out of the request log', {
+    type: 'commit',
+    conventional: true,
+  });
+  assert.equal(convRun.some((f) => f.rule === 'conventional-commit'), true);
 
-  const good = 'fix(parser): reject empty config files with line context';
-  assert.deepEqual(lintText(good, { type: 'commit', noAiTrailers: true }), []);
+  const strictTrailerRun = lintText(bad, { type: 'commit', noAiTrailers: true, conventional: true });
+  assert.equal(strictTrailerRun.find((f) => f.rule === 'ai-trailer')?.severity, 'error');
+  assert.equal(strictTrailerRun.some((f) => f.rule === 'conventional-commit'), true);
 });
 
 test('CLI supports --stdin, --json, and --strict exit codes', () => {

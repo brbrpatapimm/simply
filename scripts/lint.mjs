@@ -9,6 +9,7 @@ const RULES = JSON.parse(fs.readFileSync(RULES_PATH, 'utf8'));
 const VALID_TYPES = Object.keys(RULES.typeLimits);
 const EMOJI_RE = /\p{Extended_Pictographic}/gu;
 const CONVENTIONAL_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: \S/;
+const VAGUE_COMMIT_RE = /^((?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^)]+\))?!?: )?(update|updated|fix|fixed|wip|misc|changes|commit|refactor|cleanup|minor)( (files|stuff|things|code|bugs|issues|changes|minor))?\.?$/i;
 const MARKDOWN_TYPES = new Set(['readme', 'docs', 'pr', 'changelog', 'release', 'issue', 'post', 'notice']);
 
 function printHelp() {
@@ -25,6 +26,7 @@ function printHelp() {
     '  --stdin            Read text from standard input',
     '  --json             Emit findings as JSON',
     '  --strict           Treat warnings as errors (exit code 1)',
+    '  --conventional     Require Conventional Commits format for commit subjects',
     '  --no-ai-trailers   Error on AI co-author or generated-by trailers',
     '  -h, --help         Show this help text',
   ].join('\n');
@@ -37,6 +39,7 @@ function parseArgs(argv) {
     stdin: false,
     json: false,
     strict: false,
+    conventional: false,
     noAiTrailers: false,
     help: false,
     files: [],
@@ -52,6 +55,8 @@ function parseArgs(argv) {
       opts.json = true;
     } else if (arg === '--strict') {
       opts.strict = true;
+    } else if (arg === '--conventional') {
+      opts.conventional = true;
     } else if (arg === '--no-ai-trailers') {
       opts.noAiTrailers = true;
     } else if (arg === '--type') {
@@ -103,7 +108,7 @@ function countWords(text) {
 }
 
 export function lintText(rawText, options = {}) {
-  const { type, file = '<stdin>', noAiTrailers = false } = options;
+  const { type, file = '<stdin>', noAiTrailers = false, conventional = false } = options;
   if (!type || !RULES.typeLimits[type]) {
     throw new Error(
       `unknown --type "${type ?? ''}". Expected one of: ${VALID_TYPES.join(', ')}.`,
@@ -220,11 +225,20 @@ export function lintText(rawText, options = {}) {
         subjectIdx,
       );
     }
-    if (limits.requireConventional && !CONVENTIONAL_RE.test(subjectLine)) {
+    const requireConv = Boolean(limits.requireConventional || (type === 'commit' && conventional));
+    if (requireConv && !CONVENTIONAL_RE.test(subjectLine)) {
       push(
         'error',
         'conventional-commit',
         'Commit subject must use Conventional Commits format: type(scope): summary.',
+        subjectIdx,
+      );
+    }
+    if (VAGUE_COMMIT_RE.test(subjectLine)) {
+      push(
+        'warning',
+        'vague-commit',
+        'Commit subject is too vague; name the specific behavior or component changed.',
         subjectIdx,
       );
     }
@@ -397,7 +411,7 @@ async function main() {
   const allFindings = [];
   if (opts.stdin) {
     const content = await readStdin();
-    allFindings.push(...lintText(content, { type: opts.type, file: '<stdin>', noAiTrailers: opts.noAiTrailers }));
+    allFindings.push(...lintText(content, { type: opts.type, file: '<stdin>', noAiTrailers: opts.noAiTrailers, conventional: opts.conventional }));
   } else {
     for (const filePath of opts.files) {
       if (!fs.existsSync(filePath)) {
@@ -405,7 +419,7 @@ async function main() {
         process.exit(1);
       }
       const content = fs.readFileSync(filePath, 'utf8');
-      allFindings.push(...lintText(content, { type: opts.type, file: filePath, noAiTrailers: opts.noAiTrailers }));
+      allFindings.push(...lintText(content, { type: opts.type, file: filePath, noAiTrailers: opts.noAiTrailers, conventional: opts.conventional }));
     }
   }
 

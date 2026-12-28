@@ -40,7 +40,7 @@ node scripts/lint.mjs --type readme README.md
 node scripts/lint.mjs --type commit --stdin < commit.txt
 node scripts/lint.mjs --type about --stdin <<< "Helps AI coding tools write clear, human-sounding READMEs, commits, and repo docs without hype or jargon."
 node scripts/lint.mjs --json --strict --type pr pr.md
-node scripts/lint.mjs --no-ai-trailers --type commit commit.txt
+node scripts/lint.mjs --conventional --no-ai-trailers --type commit commit.txt
 ```
 
 Exit code `0` means no errors. Exit code `1` means at least one error-level rule failed.

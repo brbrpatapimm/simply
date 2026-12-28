@@ -44,4 +44,4 @@ Edit repository text like a human editor who knows the product, its readers, and
 - [rules/banned-terms.json](rules/banned-terms.json): machine-readable rules and allowlist used by `scripts/lint.mjs`
 - [rules/grounding.md](rules/grounding.md): evidence rules for code, diffs, metrics, and unknowns
 - [examples/before-after.md](examples/before-after.md): 10 top-repo About evolutions and cross-artifact rewrites
-- [scripts/lint.mjs](scripts/lint.mjs): zero-dependency CLI linter (`--type`, `--json`, `--strict`, `--stdin`, `--no-ai-trailers`)
+- [scripts/lint.mjs](scripts/lint.mjs): zero-dependency CLI linter (`--type`, `--json`, `--strict`, `--stdin`, `--conventional`, `--no-ai-trailers`)

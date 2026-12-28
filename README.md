@@ -1,70 +1,52 @@
 # simply
 
-Simply helps AI agents edit English READMEs, commits and pull requests while keeping the project's voice. Its Node.js linter checks for filler, hype and formatting problems without external dependencies.
+Helps AI coding tools and maintainers write clear, plain-language READMEs, commits, PRs, and repo docs without hype or filler. Ships as routed Markdown templates plus a zero-dependency Node.js linter.
 
-## Before and after
-
-Suppose a CLI compares two CSV files by invoice ID.
+[![CI](https://github.com/brbrpatapimm/simply/actions/workflows/ci.yml/badge.svg)](https://github.com/brbrpatapimm/simply/actions/workflows/ci.yml)
 
 ```text
 Before   Supercharge your workflow with a cutting-edge data solution.
 After    Compare two CSV files to find missing invoices by ID.
 ```
 
-## Why simply
-
-A fixed length can squeeze useful details out of a description. In a [fresh sample of 100 GitHub repositories](research/README.md), the median About length was 78.5 characters and 49 descriptions exceeded 80. These are observations across project types, not writing targets.
-
-`simply` cuts filler and fabricated claims while keeping four things intact:
-
-- **Clarity**: explain what the tool does in everyday words a newcomer understands in 3 seconds.
-- **Voice**: a terse systems tool and a community shell framework should not sound identical.
-- **Purpose**: why a reader should care comes before a list of flags or modules.
-- **Restraint**: if the existing copy is already sharp, clear, and grounded, leave it alone.
-
 ## Quick Start
 
-### Use as an AI Agent Skill
-
-Clone the repository with `git clone https://github.com/brbrpatapimm/simply.git`.
-
-Point your agent at `SKILL.md`, or copy this repository into your agent's skill directory:
+Clone the repository and copy it into your agent's skill directory, then point the agent at `SKILL.md`:
 
 ```bash
-# Generic agent skills directory
+git clone https://github.com/brbrpatapimm/simply.git
 mkdir -p ~/.agents/skills
 cp -r simply ~/.agents/skills/simply
-
-# Claude Code
+# or for Claude Code
 mkdir -p ~/.claude/skills
 cp -r simply ~/.claude/skills/simply
 ```
 
-`SKILL.md` is a small router. Agents load only the template matching the artifact they are writing.
-
-### Run the Linter
-
-From the repository root, use Node.js 18 or later. To try the CLI from a local checkout, run `npm exec --package=. -- simply --type readme README.md` or use Node directly.
+Run the linter from the repository root (Node.js 18+, zero external dependencies):
 
 ```bash
 node scripts/lint.mjs --type readme README.md
-node scripts/lint.mjs --type commit --stdin < commit.txt
-node scripts/lint.mjs --type about --stdin <<< "Helps AI coding tools write clear, human-sounding READMEs, commits, and repo docs without hype or jargon."
-node scripts/lint.mjs --json --strict --type pr pr.md
-node scripts/lint.mjs --conventional --no-ai-trailers --type commit commit.txt
+# or via the packaged CLI from a local checkout
+npm exec --package=. -- simply --type readme README.md
 ```
 
-Exit code `0` means no errors. Exit code `1` means at least one error-level rule failed.
+```text
+OK: 0 errors, 0 warnings.
+```
 
-Run the test suite:
+Check a commit message from stdin or run the tests and benchmark:
 
 ```bash
+printf '%s\n' 'fix(auth): redirect expired sessions back to /login' | node scripts/lint.mjs --type commit --stdin
 node --test scripts/lint.test.mjs
+npm run benchmark
 ```
+
+Exit code `0` means no errors; exit code `1` means at least one error failed (or a warning with `--strict`).
 
 ### GitHub Actions
 
-After checkout and Node setup, add the following step. For external use, replace `./` with `brbrpatapimm/simply@` followed by a reviewed commit SHA containing `action.yml`. The action takes one workspace file per step and requires Bash.
+After checkout and Node setup, run the composite action in [action.yml](action.yml). For external repositories, replace `./` with `brbrpatapimm/simply@` followed by a reviewed commit SHA containing `action.yml`. The action takes one workspace file per step and requires Bash.
 
 ```yaml
 - uses: ./
@@ -74,47 +56,28 @@ After checkout and Node setup, add the following step. For external use, replace
     strict: 'true'
 ```
 
-See the [evaluation procedure](eval/README.md) and [roadmap](ROADMAP.md).
+## What It Includes
 
-## Covered Artifacts
+`SKILL.md` is a short router that tells agents to load only the template matching the task:
 
-- **Meta**: GitHub About, topics, taglines, `package.json` / `pyproject.toml` / `Cargo.toml` descriptions, OG blurbs.
-- **README**: CLI, library, app/API, agent skill, and monorepo layouts, plus badge and Mermaid rules.
-- **Git and PRs**: Conventional Commits, PR titles, PR bodies, line-anchored reviews, reply comments, squash summaries, optional AI trailer blocking.
-- **Releases and Docs**: changelogs, release notes, migration guides, ADRs, API docs, troubleshooting, `CONTRIBUTING.md`, `SECURITY.md`.
-- **Issues and Code**: bug/feature/question issue forms, triage and closing replies, docstrings, inline comments, CLI `--help` and error text.
-- **Launch and Notice**: Show HN, Reddit, Discord, X posts, funding blurbs, deprecation and archival notices.
+- **Meta** ([templates/meta.md](templates/meta.md)): GitHub About, topics, package descriptions, OG blurbs (`--type about`, `meta`).
+- **README** ([templates/readme.md](templates/readme.md)): opening order, skeletons by project type, length and docs-split guidance (`--type readme`).
+- **Git and PRs** ([templates/git-and-prs.md](templates/git-and-prs.md)): commit styles matched to repo history, PR titles/bodies, line-anchored reviews (`--type commit`, `pr-title`, `pr`, `review`).
+- **Releases and Docs** ([templates/releases-and-docs.md](templates/releases-and-docs.md)): changelogs, release notes, migration guides, ADRs, governance docs (`--type changelog`, `release`, `docs`).
+- **Issues and Code** ([templates/issues-and-code.md](templates/issues-and-code.md)): issue forms, triage replies, docstrings, comments, CLI help and errors (`--type issue`, `comment`, `cli`).
+- **Launch and Notice** ([templates/launch-and-social.md](templates/launch-and-social.md)): Show HN, Reddit, Discord, X posts, funding blurbs, deprecation notices (`--type post`, `notice`).
 
-## Structure
+Supporting files live in [rules/anti-slop.md](rules/anti-slop.md), [rules/grounding.md](rules/grounding.md), [rules/banned-terms.json](rules/banned-terms.json), [examples/before-after.md](examples/before-after.md), [eval/README.md](eval/README.md), [research/README.md](research/README.md), [ROADMAP.md](ROADMAP.md), and `scripts/validate_skill.py`.
 
-```text
-SKILL.md                         # Lean agent entrypoint and artifact router
-rules/
-  anti-slop.md                   # Plain language, voice, identity, selective editing, punctuation
-  banned-terms.json              # Machine-readable rules, allowlist, and platform limits
-  grounding.md                   # Evidence-first rules (no fabricated claims)
-templates/
-  meta.md                        # About, topics, package descriptions, OG blurb
-  readme.md                      # README skeletons and visual/badge rules
-  git-and-prs.md                 # Commits, PRs, reviews, merge summaries
-  releases-and-docs.md           # Changelogs, releases, ADRs, governance docs
-  issues-and-code.md             # Issue forms, triage, docstrings, CLI text
-  launch-and-social.md           # Launch posts, funding, deprecation notices
-examples/
-  before-after.md                # 10 top-repo About evolutions and cross-artifact rewrites
-scripts/
-  lint.mjs                       # Zero-dependency anti-slop and constraint linter
-  lint.test.mjs                  # Built-in node:test suite
-research/
-  analyze_top50.py               # GitHub top-50 collection and analysis script
-  top50_analysis.json            # Raw top-50 dataset and commit stats
-.github/workflows/
-  ci.yml                         # Runs linter tests and self-lint on push/PR
-```
+## Linter Checks
 
-## Ignore Directives
+Flags for `scripts/lint.mjs`: `--type <type>`, `--stdin`, `--json`, `--strict`, `--conventional`, `--no-ai-trailers`, and `--help`.
 
-Put each directive on its own line. Examples inside fenced code blocks do not change the ignore state.
+- **Style and hype:** catches banned phrases, filler openers, placeholders, heading emojis, exclamation marks, and em-dash density.
+- **Commits:** follows repository style by default (`--conventional` is opt-in), warns past 52 characters, errors past 60 characters, caps subjects at 9 words, blocks trailing periods and ellipsis (`...` / `…`), and warns on AI trailers (error with `--no-ai-trailers`).
+- **README hygiene:** soft warnings past 1,200 words (`readme-word-budget`), over 6 badges (`badge-clutter`), and first prose past 500 characters (`first-prose-offset`).
+
+Put each ignore directive on its own line. Examples inside fenced code blocks do not change ignore state:
 
 ```markdown
 <!-- simply-lint: ignore-start -->
@@ -124,10 +87,10 @@ Example text containing banned phrases.
 
 ## Limitations
 
-- The linter checks style, platform limits, filler, banned phrases, and structural patterns. It cannot verify whether claims match your code or judge whether a sentence reads naturally; follow `rules/grounding.md` and `rules/anti-slop.md` for that.
+- The linter checks style, limits, and structure only; it cannot verify claims against code or judge natural tone. Follow [rules/grounding.md](rules/grounding.md) and [rules/anti-slop.md](rules/anti-slop.md) for judgment calls.
 - Rule lists target English repository text only.
-- The [About sample](research/README.md) and the historical top-50 commit study use different datasets.
+- In a [fresh sample of 100 GitHub repositories](research/README.md), the median About length was 78.5 characters and 49 descriptions exceeded 80. These are observations across project types, not writing targets. The historical top-50 commit study remains a separate dataset.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

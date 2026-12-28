@@ -127,7 +127,7 @@ function countWords(text) {
 
 export function lintText(rawText, options = {}) {
   const { type, file = '<stdin>', noAiTrailers = false, conventional = false } = options;
-  if (!type || !RULES.typeLimits[type]) {
+  if (!type || !VALID_TYPES.includes(type)) {
     throw new Error(
       `unknown --type "${type ?? ''}". Expected one of: ${VALID_TYPES.join(', ')}.`,
     );
@@ -145,9 +145,8 @@ export function lintText(rawText, options = {}) {
 
   // Track ignore directives, YAML frontmatter, and fenced code blocks.
   let ignored = false;
-  let inFence = false;
-  let fenceChar = '';
-  let inFrontmatter = isMarkdown && lines[0] === '---';
+  let fence = '';
+  let inFrontmatter = isMarkdown && lines[0] === '---' && lines.slice(1).some(line => line.trim() === '---');
   const activeProseLines = [];
   let firstContentLine = null;
   let headingEmojis = 0;
@@ -174,30 +173,25 @@ export function lintText(rawText, options = {}) {
       continue;
     }
 
-    if (/<!--\s*simply-lint:\s*ignore-start\s*-->/i.test(rawLine)) {
-      ignored = true;
-      continue;
+    // Examples inside code fences cannot open or close an ignore region.
+    if (isMarkdown) {
+      if (fence) {
+        if (trimmed.startsWith(fence) && /^(?:`+|~+)$/.test(trimmed)) fence = '';
+        continue;
+      }
+      const opening = trimmed.match(/^(`{3,}|~{3,})(.*)$/);
+      if (opening && (opening[1][0] === '~' || !opening[2].includes('`'))) {
+        fence = opening[1];
+        continue;
+      }
     }
-    if (/<!--\s*simply-lint:\s*ignore-end\s*-->/i.test(rawLine)) {
-      ignored = false;
+
+    const directive = trimmed.match(/^<!--\s*simply-lint:\s*ignore-(start|end)\s*-->$/i);
+    if (directive) {
+      ignored = directive[1].toLowerCase() === 'start';
       continue;
     }
     if (ignored) continue;
-
-    if (isMarkdown) {
-      const fenceMatch = trimmed.match(/^(`{3,}|~{3,})/);
-      if (fenceMatch) {
-        if (!inFence) {
-          inFence = true;
-          fenceChar = fenceMatch[1][0];
-        } else if (trimmed.startsWith(fenceChar.repeat(3))) {
-          inFence = false;
-          fenceChar = '';
-        }
-        continue;
-      }
-      if (inFence) continue;
-    }
 
     if (trimmed && !trimmed.startsWith('#') && !trimmed.startsWith('<!--') && firstContentLine === null) {
       firstContentLine = { text: trimmed, line: lineNum };
@@ -478,7 +472,7 @@ async function main() {
     process.exit(0);
   }
 
-  if (!opts.type || !RULES.typeLimits[opts.type]) {
+  if (!opts.type || !VALID_TYPES.includes(opts.type)) {
     console.error(
       `Error: unknown --type "${opts.type ?? ''}".\nExpected one of: ${VALID_TYPES.join(', ')}.`,
     );
@@ -516,7 +510,9 @@ async function main() {
   process.exit(hasErrors || (opts.strict && hasWarnings) ? 1 : 0);
 }
 
-const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+// Unix npm bins are symlinks to this module.
+const isDirectRun = process.argv[1] && fs.existsSync(process.argv[1])
+  && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
 if (isDirectRun) {
   main();
 }

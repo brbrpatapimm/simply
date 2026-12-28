@@ -7,12 +7,7 @@ Remove generic AI filler, fake hype, and unexplained jargon without erasing what
 1. **Hype slop**: empty marketing words (`blazingly fast`, `supercharge`, `game-changer`, `seamless experience`) and fake warmth (`happy coding!`).
 2. **Over-compressed jargon slop**: squeezing every repo into the same 70-character feature list or stacking insider terms (`coding-agent harness`, `MCP`, `TDD`, `PRs`, `cron jobs`) without context.
 
-Across top-100 GitHub software repositories (63 software repos in our sample):
-
-- About median length is 101 characters (IQR 52-147), not 70.
-- 52.4% exceed 80 characters and 39.7% exceed 120 characters.
-- 33.3% use two or more sentences (often a short hook followed by concrete proof).
-- Only 3.2% fall in the narrow 68-73 character band.
+The [About sample](../research/README.md) spans 100 repositories across categories and languages. Its middle half ranges from 49.25 to 131 characters. Choose length based on what a reader needs.
 
 ## Core Editorial Rules
 

@@ -16,7 +16,7 @@ Pick the shape that fits the project's voice and vary shapes when writing multip
 1. **Plain one-liner** (when the value is simple and instant)
    - `Turn any website into clean text your AI can read.`
    - `Build one app and run it on phones, websites, and computers.`
-2. **Hook plus concrete detail** (two short sentences, common among top-100 software repos)
+2. **Hook plus concrete detail** (two short sentences)
    - `Make your zsh command line easier and nicer to use. Comes with hundreds of plugins and themes built by over 2,600 contributors.`
    - `Connect your apps and AI tools by drawing steps on a screen, with code whenever you need it. Run it yourself or in the cloud, with 400+ ready-made connections.`
 3. **Reader-first benefit** (who it helps and what changes for them)

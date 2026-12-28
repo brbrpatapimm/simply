@@ -151,3 +151,31 @@ test('readme emits soft warnings for word budget, badge clutter, and late prose'
   const wordFindings = lintText(`# Demo\n\n${longWords}`, { type: 'readme' });
   assert.equal(wordFindings.some((f) => f.rule === 'readme-word-budget' && f.severity === 'warning'), true);
 });
+
+for (const type of ['constructor', '__proto__', 'toString', 'unknown']) {
+  test(`CLI and API reject ` + type, () => {
+    assert.throws(() => lintText('text', { type }), /unknown --type/);
+    assert.throws(() => execFileSync(process.execPath, [LINT_BIN, '--type', type, '--stdin'],
+      { input: 'text', stdio: 'pipe' }), e => e.status === 1 && /unknown --type/.test(e.stderr));
+  });
+}
+
+const start = '<!-- simply-lint: ignore-start -->';
+const end = '<!-- simply-lint: ignore-end -->';
+for (const marker of ['````', '~~~~']) {
+  test(`directives inside ` + marker + ' examples stay literal', () => {
+    const lines = [marker + 'md', marker.slice(1), start, marker + 'text', end, start,
+      marker + marker[0], 'Game-changer.', start, marker, end, marker, 'Game-changer.', end];
+    const findings = lintText(lines.join('\r\n'), { type: 'docs' });
+    assert.deepEqual(findings.map(f => [f.rule, f.line]), [['banned-phrase', 8]]);
+  });
+}
+
+test('inline examples cannot silence later prose', () => {
+  const findings = lintText('Example: `' + start + '`\nGame-changer.', { type: 'docs' });
+  assert.equal(findings[0].line, 2);
+});
+
+test('a leading horizontal rule alone does not hide prose', () => {
+  assert.equal(lintText('---\nGame-changer.', { type: 'docs' })[0].line, 2);
+});

@@ -13,7 +13,7 @@ Owner — maintainer. Verify from a clean checkout before merging.
 - [x] Replace the unavailable 63-project summary with a dated, reproducible [100-project analysis](research/README.md). Keep the historical commit study separate.
 - [x] Add [30 controls, 30 seeded examples and a blinded review tool](eval/README.md).
 - [x] Check discovery in isolated Codex and Gemini CLI directories.
-- [ ] Require successful checks on Node 18, 22 and 24 before merging. Confirm a clean install from the tarball on Linux and Windows.
+- [x] [CI passed on Node 18, 22 and 24](https://github.com/brbrpatapimm/simply/actions/runs/52287552187). The tarball installed on Linux in CI and Windows locally.
 
 Local verification uses `npm test`, `npm run benchmark`, `python eval/test_review.py` and `python research/about.py`. Install PyYAML in a development environment to run `python scripts/validate_skill.py`. The linter has no runtime package dependencies.
 
